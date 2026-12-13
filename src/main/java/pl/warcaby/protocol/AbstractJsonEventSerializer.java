@@ -23,11 +23,11 @@ public abstract class AbstractJsonEventSerializer implements EventSerializer {
     }
 
     @Override
-    public byte[] serialize(NetworkEvent message) {
+    public byte[] serialize(NetworkEvent event) {
         try {
-            return objectMapper.writeValueAsBytes(message);
+            return objectMapper.writeValueAsBytes(event);
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to serialize message: " + message.getClass().getSimpleName(), e);
+            throw new IllegalStateException("Failed to serialize event: " + event.getClass().getSimpleName(), e);
         }
     }
 
@@ -36,7 +36,7 @@ public abstract class AbstractJsonEventSerializer implements EventSerializer {
         try {
             return objectMapper.readValue(payload, incomingType);
         } catch (InvalidTypeIdException e) {
-            throw new IllegalArgumentException("Invalid message type in parsed JSON: " + e.getTypeId(), e);
+            throw new IllegalArgumentException("Invalid event type in parsed JSON: " + e.getTypeId(), e);
         } 
         catch (IOException e) {
             throw new IllegalArgumentException("Failed to parse JSON", e);

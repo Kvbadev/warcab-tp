@@ -19,16 +19,16 @@ public final class Main {
         int ioThreads = Runtime.getRuntime().availableProcessors();
 
         SessionRegistry sessionRegistry = new SessionRegistry();
-        EventRouter messageRouter = new EventRouter();
-        var messageSerializer = new ServerJsonEventSerializer();
-        Controller controller = new Controller(sessionRegistry, messageRouter, messageSerializer);
+        EventRouter eventRouter = new EventRouter();
+        var eventSerializer = new ServerJsonEventSerializer();
+        Controller controller = new Controller(sessionRegistry, eventRouter, eventSerializer);
 
         List<Service> services = List.of(
             // new RoomService()
         );
 
         for (Service service : services) {
-            messageRouter.registerHandlers(service.handlers());
+            eventRouter.registerHandlers(service.handlers());
         }
 
         Server server = new Server(port, ioThreads, controller);

@@ -6,12 +6,12 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-public class AbstractMessageHandler implements EventHandler {
+public class AbstractEventHandler implements EventHandler {
     
     private final Class<? extends ClientEvent> supportedType;
     private final MethodHandle handlerMethod;
 
-    public AbstractMessageHandler(Class<? extends ClientEvent> supportedType) {
+    public AbstractEventHandler(Class<? extends ClientEvent> supportedType) {
         this.supportedType = supportedType;
 
         try {
@@ -26,14 +26,14 @@ public class AbstractMessageHandler implements EventHandler {
     }
 
     @Override
-    public final Class<? extends ClientEvent> supportedMessageType() {
+    public final Class<? extends ClientEvent> supportedEventType() {
         return supportedType;
     }
 
     @Override
-    public final void handle(String sessionId, ClientEvent message) {
+    public final void handle(String sessionId, ClientEvent event) {
         try {
-            handlerMethod.invoke(this, sessionId, message);
+            handlerMethod.invoke(this, sessionId, event);
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
         } catch (Throwable e) {

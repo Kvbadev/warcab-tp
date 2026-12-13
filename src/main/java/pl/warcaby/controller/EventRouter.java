@@ -12,18 +12,18 @@ public class EventRouter {
 
     public void registerHandlers(List<EventHandler> handlerList) {
         for (EventHandler handler : handlerList) {
-            Class<? extends ClientEvent> type = handler.supportedMessageType();
+            Class<? extends ClientEvent> type = handler.supportedEventType();
             if (handlers.putIfAbsent(type, handler) != null) {
                 throw new IllegalStateException("Duplicate handler: " + type.getSimpleName());
             }
         }
     }
 
-    public void route(String sessionId, NetworkEvent message) {
-        EventHandler handler = handlers.get(message.getClass());
+    public void route(String sessionId, NetworkEvent event) {
+        EventHandler handler = handlers.get(event.getClass());
         if (handler == null) {
-            throw new IllegalStateException("No handler for: " + message.getClass().getSimpleName());
+            throw new IllegalStateException("No handler for: " + event.getClass().getSimpleName());
         }
-        handler.handle(sessionId, (ClientEvent) message);
+        handler.handle(sessionId, (ClientEvent) event);
     }
 }

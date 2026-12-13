@@ -5,30 +5,24 @@ import pl.warcaby.network.NetworkListener;
 import pl.warcaby.protocol.EventSerializer;
 import pl.warcaby.protocol.NetworkEvent;
 import pl.warcaby.protocol.ServerEvent;
+import pl.warcaby.protocol.clientevents.PlayerDisconnectEvent;
 import pl.warcaby.protocol.serverevents.ErrorEvent;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 
 public class Controller implements NetworkListener, EventSender {
     private final SessionRegistry sessionRegistry;
-    private final EventRouter messageRouter;
-    private final EventSerializer messageSerializer;
-    private final ExecutorService logicExecutor =  Executors.newVirtualThreadPerTaskExecutor();
-    private final List<Consumer<String>> disconnectListeners = new CopyOnWriteArrayList<>();
+    private final EventRouter eventRouter;
+    private final EventSerializer eventSerializer;
+    private final ExecutorService logicExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
-    public Controller(SessionRegistry sessionRegistry, EventRouter messageRouter, EventSerializer messageSerializer) {
+    public Controller(SessionRegistry sessionRegistry, EventRouter eventRouter, EventSerializer eventSerializer) {
         this.sessionRegistry = sessionRegistry;
-        this.messageRouter = messageRouter;
-        this.messageSerializer = messageSerializer;
-    }
-
-    public void onPlayerConnected(Consumer<String> listener) {
-        disconnectListeners.add(listener);
+        this.eventRouter = eventRouter;
+        this.eventSerializer = eventSerializer;
     }
 
     @Override
@@ -46,10 +40,10 @@ public class Controller implements NetworkListener, EventSender {
 
         logicExecutor.submit(() -> {
             try {
-                NetworkEvent message = messageSerializer.deserialize(payload);
-                messageRouter.route(sessionId, message);
+                NetworkEvent event = eventSerializer.deserialize(payload);
+                eventRouter.route(sessionId, event);
             } catch (Exception e) {
-                sendTo(sessionId, new ErrorEvent(e.getMessage()));
+                sendTo(sessionId, new ErrorEvent("Could not handle the request"));
             }
         });
     }
@@ -63,23 +57,24 @@ public class Controller implements NetworkListener, EventSender {
 
         System.out.println("Client disconnected: " + sessionId);
         logicExecutor.submit(() -> {
-            for (Consumer<String> listener : disconnectListeners) {
-                listener.accept(sessionId);
-            }
+            eventRouter.route(sessionId, new PlayerDisconnectEvent());
         });
     }
 
     @Override
-    public void sendTo(String sessionId, ServerEvent message) {
-        sessionRegistry.find(sessionId).ifPresent(context -> {
-            byte[] payload = messageSerializer.serialize(message);
-            context.send(payload);
-        });
+    public void sendTo(String sessionId, ServerEvent event) {
+        if (sessionId != null) {
+            sendTo(List.of(sessionId), event);
+        }
     }
 
     @Override
-    public void sendTo(Collection<String> sessionIds, ServerEvent message) {
-        byte[] payload = messageSerializer.serialize(message);
+    public void sendTo(Collection<String> sessionIds, ServerEvent event) {
+        if (sessionIds.isEmpty()) {
+            return;
+        }
+
+        byte[] payload = eventSerializer.serialize(event);
         for (String sessionId : sessionIds) {
             sessionRegistry.find(sessionId).ifPresent(context -> context.send(payload));
         }

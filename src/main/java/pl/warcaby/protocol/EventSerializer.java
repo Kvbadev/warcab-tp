@@ -1,6 +1,6 @@
 package pl.warcaby.protocol;
 
 public interface EventSerializer {
-    byte[] serialize(NetworkEvent message);
+    byte[] serialize(NetworkEvent event);
     NetworkEvent deserialize(byte[] payload);
 }
