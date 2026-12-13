@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class ChannelContext {
     private final SocketChannel channel;
     private final IoWorker worker;
-    private final ByteBuffer readBuffer = ByteBuffer.allocate(8192);
+    private final ByteBuffer readBuffer = ByteBuffer.allocate(64 * 1024 + 4);
     private final Queue<ByteBuffer> writeQueue = new ConcurrentLinkedQueue<>();
     private volatile SelectionKey selectionKey;
     private volatile String sessionId;

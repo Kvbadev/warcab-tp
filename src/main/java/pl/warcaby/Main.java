@@ -6,10 +6,9 @@ import java.util.List;
 import pl.warcaby.controller.Controller;
 import pl.warcaby.controller.EventRouter;
 import pl.warcaby.controller.Service;
-import pl.warcaby.controller.SessionRegistry;
+import pl.warcaby.controller.session.SessionRegistry;
 import pl.warcaby.network.Server;
-import pl.warcaby.protocol.ServerJsonEventSerializer;
-// import com.warcaby.room.RoomService;
+import pl.warcaby.protocol.json.ServerJsonEventSerializer;
 
 public final class Main {
     private Main() {}
@@ -35,7 +34,7 @@ public final class Main {
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.shutdown();
-            controller.shutdown();
+            controller.close();
         }));
 
         server.start();

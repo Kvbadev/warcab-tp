@@ -1,5 +1,6 @@
 package pl.warcaby.controller;
 
+import pl.warcaby.controller.session.ClientSession;
 import pl.warcaby.protocol.ClientEvent;
 
 import java.lang.invoke.MethodHandle;
@@ -18,7 +19,7 @@ public class AbstractEventHandler implements EventHandler {
             this.handlerMethod = MethodHandles.publicLookup().findVirtual(
                 getClass(),
                 "handle",
-                MethodType.methodType(void.class, String.class, supportedType)
+                MethodType.methodType(void.class, ClientSession.class, supportedType)
             );
         } catch (NoSuchMethodException | IllegalAccessException e) {
             throw new IllegalStateException("No handle method: " + getClass().getName(), e);
@@ -31,9 +32,9 @@ public class AbstractEventHandler implements EventHandler {
     }
 
     @Override
-    public final void handle(String sessionId, ClientEvent event) {
+    public final void handle(ClientSession session, ClientEvent event) {
         try {
-            handlerMethod.invoke(this, sessionId, event);
+            handlerMethod.invoke(this, session, event);
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
         } catch (Throwable e) {

@@ -1,4 +1,4 @@
-package pl.warcaby.protocol;
+package pl.warcaby.protocol.json;
 
 import java.io.IOException;
 
@@ -6,6 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
+
+import pl.warcaby.protocol.EventSerializer;
+import pl.warcaby.protocol.NetworkEvent;
 
 public abstract class AbstractJsonEventSerializer implements EventSerializer {
 
