@@ -2,10 +2,10 @@ package pl.warcaby.controller;
 
 import pl.warcaby.network.ChannelContext;
 import pl.warcaby.network.NetworkListener;
-import pl.warcaby.protocol.MessageSerializer;
-import pl.warcaby.protocol.NetworkMessage;
-import pl.warcaby.protocol.ServerMessage;
-import pl.warcaby.protocol.servermessages.ErrorEvent;
+import pl.warcaby.protocol.EventSerializer;
+import pl.warcaby.protocol.NetworkEvent;
+import pl.warcaby.protocol.ServerEvent;
+import pl.warcaby.protocol.serverevents.ErrorEvent;
 
 import java.util.Collection;
 import java.util.List;
@@ -14,14 +14,14 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-public class Controller implements NetworkListener, MessageSender {
+public class Controller implements NetworkListener, EventSender {
     private final SessionRegistry sessionRegistry;
-    private final MessageRouter messageRouter;
-    private final MessageSerializer messageSerializer;
+    private final EventRouter messageRouter;
+    private final EventSerializer messageSerializer;
     private final ExecutorService logicExecutor =  Executors.newVirtualThreadPerTaskExecutor();
     private final List<Consumer<String>> disconnectListeners = new CopyOnWriteArrayList<>();
 
-    public Controller(SessionRegistry sessionRegistry, MessageRouter messageRouter, MessageSerializer messageSerializer) {
+    public Controller(SessionRegistry sessionRegistry, EventRouter messageRouter, EventSerializer messageSerializer) {
         this.sessionRegistry = sessionRegistry;
         this.messageRouter = messageRouter;
         this.messageSerializer = messageSerializer;
@@ -46,7 +46,7 @@ public class Controller implements NetworkListener, MessageSender {
 
         logicExecutor.submit(() -> {
             try {
-                NetworkMessage message = messageSerializer.deserialize(payload);
+                NetworkEvent message = messageSerializer.deserialize(payload);
                 messageRouter.route(sessionId, message);
             } catch (Exception e) {
                 sendTo(sessionId, new ErrorEvent(e.getMessage()));
@@ -70,7 +70,7 @@ public class Controller implements NetworkListener, MessageSender {
     }
 
     @Override
-    public void sendTo(String sessionId, ServerMessage message) {
+    public void sendTo(String sessionId, ServerEvent message) {
         sessionRegistry.find(sessionId).ifPresent(context -> {
             byte[] payload = messageSerializer.serialize(message);
             context.send(payload);
@@ -78,7 +78,7 @@ public class Controller implements NetworkListener, MessageSender {
     }
 
     @Override
-    public void sendTo(Collection<String> sessionIds, ServerMessage message) {
+    public void sendTo(Collection<String> sessionIds, ServerEvent message) {
         byte[] payload = messageSerializer.serialize(message);
         for (String sessionId : sessionIds) {
             sessionRegistry.find(sessionId).ifPresent(context -> context.send(payload));

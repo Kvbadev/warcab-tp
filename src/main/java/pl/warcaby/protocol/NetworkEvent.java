@@ -7,4 +7,4 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
     include = JsonTypeInfo.As.PROPERTY,
     property = "type"
 )
-public interface NetworkMessage {}
+public interface NetworkEvent {}

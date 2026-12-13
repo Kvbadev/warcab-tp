@@ -1,17 +1,17 @@
 package pl.warcaby.controller;
 
-import pl.warcaby.protocol.ClientMessage;
+import pl.warcaby.protocol.ClientEvent;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-public class AbstractMessageHandler implements MessageHandler {
+public class AbstractMessageHandler implements EventHandler {
     
-    private final Class<? extends ClientMessage> supportedType;
+    private final Class<? extends ClientEvent> supportedType;
     private final MethodHandle handlerMethod;
 
-    public AbstractMessageHandler(Class<? extends ClientMessage> supportedType) {
+    public AbstractMessageHandler(Class<? extends ClientEvent> supportedType) {
         this.supportedType = supportedType;
 
         try {
@@ -26,12 +26,12 @@ public class AbstractMessageHandler implements MessageHandler {
     }
 
     @Override
-    public final Class<? extends ClientMessage> supportedMessageType() {
+    public final Class<? extends ClientEvent> supportedMessageType() {
         return supportedType;
     }
 
     @Override
-    public final void handle(String sessionId, ClientMessage message) {
+    public final void handle(String sessionId, ClientEvent message) {
         try {
             handlerMethod.invoke(this, sessionId, message);
         } catch (RuntimeException e) {

@@ -7,12 +7,12 @@ import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
 
-public abstract class AbstractJsonSerializer implements MessageSerializer {
+public abstract class AbstractJsonEventSerializer implements EventSerializer {
 
     private final ObjectMapper objectMapper;
-    private final Class<? extends NetworkMessage> incomingType;
+    private final Class<? extends NetworkEvent> incomingType;
 
-    protected AbstractJsonSerializer(Class<? extends NetworkMessage> incomingType) {
+    protected AbstractJsonEventSerializer(Class<? extends NetworkEvent> incomingType) {
         this.incomingType = incomingType;
 
         PolymorphicTypeValidator validator = BasicPolymorphicTypeValidator.builder()
@@ -23,7 +23,7 @@ public abstract class AbstractJsonSerializer implements MessageSerializer {
     }
 
     @Override
-    public byte[] serialize(NetworkMessage message) {
+    public byte[] serialize(NetworkEvent message) {
         try {
             return objectMapper.writeValueAsBytes(message);
         } catch (IOException e) {
@@ -32,7 +32,7 @@ public abstract class AbstractJsonSerializer implements MessageSerializer {
     }
 
     @Override
-    public NetworkMessage deserialize(byte[] payload) {
+    public NetworkEvent deserialize(byte[] payload) {
         try {
             return objectMapper.readValue(payload, incomingType);
         } catch (InvalidTypeIdException e) {
