@@ -1,0 +1,7 @@
+package pl.warcaby.protocol.servermessages;
+
+import pl.warcaby.protocol.ServerMessage;
+
+public record NextMove(int fromX, int fromY, int toX, int toY) implements ServerMessage {
+    
+}
