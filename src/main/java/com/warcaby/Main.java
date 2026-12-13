@@ -1,12 +1,15 @@
 package com.warcaby;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.warcaby.controller.Controller;
 import com.warcaby.controller.MessageRouter;
+import com.warcaby.controller.Service;
 import com.warcaby.controller.SessionRegistry;
 import com.warcaby.network.Server;
-import com.warcaby.protocol.JsonMessageSerializer;
+import com.warcaby.protocol.ServerJsonSerializer;
+// import com.warcaby.room.RoomService;
 
 public final class Main {
     private Main() {}
@@ -17,8 +20,16 @@ public final class Main {
 
         SessionRegistry sessionRegistry = new SessionRegistry();
         MessageRouter messageRouter = new MessageRouter();
-        var messageSerializer = JsonMessageSerializer.forServer();
+        var messageSerializer = new ServerJsonSerializer();
         Controller controller = new Controller(sessionRegistry, messageRouter, messageSerializer);
+
+        List<Service> services = List.of(
+            // new RoomService()
+        );
+
+        for (Service service : services) {
+            messageRouter.registerHandlers(service.handlers());
+        }
 
         Server server = new Server(port, ioThreads, controller);
 

@@ -1,7 +1,8 @@
 package com.warcaby.controller;
 
-import com.warcaby.protocol.ClientMessage;;
+import com.warcaby.protocol.ClientMessage;
 
-public interface MessageHandler<T extends ClientMessage> {
-    void handle(String sessionId, T message);
+public interface MessageHandler {
+    Class<? extends ClientMessage> supportedMessageType();
+    void handle(String sessionId, ClientMessage message);
 }

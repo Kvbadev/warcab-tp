@@ -2,8 +2,8 @@ package com.warcaby.controller;
 
 import com.warcaby.network.ChannelContext;
 import com.warcaby.network.NetworkListener;
-import com.warcaby.protocol.ClientMessage;
 import com.warcaby.protocol.MessageSerializer;
+import com.warcaby.protocol.NetworkMessage;
 import com.warcaby.protocol.ServerMessage;
 import com.warcaby.protocol.servermessages.ErrorEvent;
 
@@ -17,11 +17,11 @@ import java.util.function.Consumer;
 public class Controller implements NetworkListener, MessageSender {
     private final SessionRegistry sessionRegistry;
     private final MessageRouter messageRouter;
-    private final MessageSerializer<ClientMessage, ServerMessage> messageSerializer;
+    private final MessageSerializer messageSerializer;
     private final ExecutorService logicExecutor =  Executors.newVirtualThreadPerTaskExecutor();
     private final List<Consumer<String>> disconnectListeners = new CopyOnWriteArrayList<>();
 
-    public Controller(SessionRegistry sessionRegistry, MessageRouter messageRouter, MessageSerializer<ClientMessage, ServerMessage> messageSerializer) {
+    public Controller(SessionRegistry sessionRegistry, MessageRouter messageRouter, MessageSerializer messageSerializer) {
         this.sessionRegistry = sessionRegistry;
         this.messageRouter = messageRouter;
         this.messageSerializer = messageSerializer;
@@ -46,7 +46,7 @@ public class Controller implements NetworkListener, MessageSender {
 
         logicExecutor.submit(() -> {
             try {
-                ClientMessage message = messageSerializer.deserialize(payload);
+                NetworkMessage message = messageSerializer.deserialize(payload);
                 messageRouter.route(sessionId, message);
             } catch (Exception e) {
                 sendTo(sessionId, new ErrorEvent(e.getMessage()));
