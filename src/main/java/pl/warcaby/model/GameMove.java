@@ -2,8 +2,5 @@ package pl.warcaby.model;
 
 import java.io.Serializable;
 
-public record GameMove(int newX, int newY) implements Serializable {
-    public String serialize() {
-        return "{"+newX+","+newY+"}";
-    }
+public record GameMove(BoardPosition oldPos, BoardPosition newPos) implements Serializable {
 }

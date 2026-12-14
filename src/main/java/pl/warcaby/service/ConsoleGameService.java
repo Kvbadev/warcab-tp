@@ -1,5 +1,6 @@
 package pl.warcaby.service;
 
+import pl.warcaby.model.Player;
 import pl.warcaby.model.Board;
 import pl.warcaby.model.Color;
 import pl.warcaby.model.GameMove;
@@ -10,13 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static pl.warcaby.model.Board.getAlphabetLetters;
+
 public class ConsoleGameService extends GameService {
     protected ConsoleGameService(Board board, Socket controllerSocket) {
         super(board, controllerSocket);
     }
 
     @Override
-    void sendMove(GameMove move) {
+    protected void printError(Exception e) {
 
     }
 
@@ -62,12 +65,4 @@ public class ConsoleGameService extends GameService {
         }
     }
 
-    private static List<String> getAlphabetLetters(int count) {
-        int base = 97;
-        List<String> letters = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            letters.add(String.valueOf((char) base++));
-        }
-        return letters;
-    }
 }
