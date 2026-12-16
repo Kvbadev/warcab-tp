@@ -9,7 +9,7 @@ public record BoardPosition(int x, int y) {
     }
     public static BoardPosition fromString(String pos) {
         try {
-            return new BoardPosition(Integer.parseInt(pos.substring(0, 1)), Integer.parseInt(pos.substring(1, 2)));
+            return new BoardPosition(Alphabet.CAPITALS.indexOf(pos.substring(0, 1)), Integer.parseInt(pos.substring(1, 2))-1);
         } catch (NumberFormatException e) {
             throw new InvalidBoardPositionFormat(String.format("Correct format: A3, provided: %s. %s",pos, e.getMessage()));
         }

@@ -12,6 +12,7 @@ import pl.warcaby.server.controller.session.SessionRegistry;
 import pl.warcaby.server.network.NetworkServer;
 import pl.warcaby.server.room.RoomIdGenerator;
 import pl.warcaby.server.room.RoomService;
+import pl.warcaby.server.room.api.RoomLifecycleListener;
 import pl.warcaby.server.room.repository.InMemoryRoomRepository;
 
 public final class ServerMain {
@@ -31,6 +32,7 @@ public final class ServerMain {
             new InMemoryRoomRepository(),
             RoomIdGenerator.uuidShort()
         );
+        roomService.addLifecycleListener(new RoomLifecycleListener(controller));
 
         List<Service> services = List.of(
             roomService

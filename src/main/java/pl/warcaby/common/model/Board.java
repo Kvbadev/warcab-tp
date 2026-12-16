@@ -14,7 +14,6 @@ public class Board {
     private final int width;
     private final Piece[][] board;
     private final int piecesCount;
-    private static final List<String> letters = getAlphabetLetters(24);
 
     public Board(Color leftBotColor, int width, int piecesCount) {
         this.leftBotColor = leftBotColor;
@@ -32,8 +31,7 @@ public class Board {
     }
 
     public Optional<Piece> getPiece(BoardPosition pos) {
-        int y = letters.indexOf(pos.y());
-        return Optional.ofNullable(board[y][pos.x()]);
+        return Optional.ofNullable(board[pos.y()][pos.x()]);
     }
 
     public int move(BoardPosition oldBoardPos, BoardPosition newBoardPos) throws MoveOutOfBoardException, MoveFieldParityException {
@@ -41,10 +39,31 @@ public class Board {
         return capturePieces(oldBoardPos, newBoardPos);
     }
 
+    public int move(List<BoardPosition> moves) throws MoveOutOfBoardException, MoveFieldParityException {
+        int sum = 0;
+        BoardPosition prev = null;
+        for(var m : moves) {
+            validateMove(m);
+            if(prev != null)
+                sum+= capturePieces(prev, m);
+            else
+                if(board[m.y()][m.x()] == null) throw new BoardFieldEmptyException();
+            prev = m;
+        }
+
+        var first = moves.getFirst();
+        var last = moves.getLast();
+
+        board[last.y()][last.x()] = board[first.y()][first.x()];
+        board[first.y()][first.x()] = null;
+
+        return sum;
+    }
+
+
     private void validateMove(BoardPosition p) {
         if (p.y() >= width || p.x() >= width || p.y() < 0 || p.x() < 0) throw new MoveOutOfBoardException();
-        if(board[p.y()][p.x()] == null) throw new BoardFieldEmptyException();
-        if (p.y() + p.x() % 2 == (leftBotColor == Color.BLACK ? 0 : 1)) throw new MoveFieldParityException();
+        if ((p.y() + p.x()) % 2 == (leftBotColor == Color.BLACK ? 0 : 1)) throw new MoveFieldParityException();
     }
 
     private int capturePieces(BoardPosition oldPos, BoardPosition newPos) {
@@ -53,8 +72,10 @@ public class Board {
         BoardPosition previous = bestPath.getFirst();
         for (int i = 1; i < bestPath.size(); i++) {
             BoardPosition curr = bestPath.get(i);
-            BoardPosition between = new BoardPosition((previous.x() + curr.x()) / 2, (previous.y() + curr.y()) / 2);
-            board[between.x()][between.y()] = null;
+            BoardPosition between = new BoardPosition((previous.x() + curr.x()+1) / 2, (previous.y() + curr.y()+1) / 2);
+            if(board[between.y()][between.x()] == null) continue;
+
+            board[between.y()][between.x()] = null;
             counter++;
         }
         return counter;
@@ -81,18 +102,10 @@ public class Board {
         return pcs;
     }
 
-    public static List<String> getAlphabetLetters(int count) {
-        int base = 97;
-        List<String> letters = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            letters.add(String.valueOf((char) base++));
-        }
-        return letters;
-    }
 
     @Override
     public String toString() {
-        return "Board{" + Arrays.toString(board) + '}';
+        return "Board{" + Arrays.deepToString(board) + '}';
     }
 
     public Piece[][] getBoard() {

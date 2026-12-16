@@ -3,6 +3,7 @@ package pl.warcaby.client.ui.console;
 import java.util.Optional;
 
 import pl.warcaby.client.ui.BoardRenderer;
+import pl.warcaby.common.model.Alphabet;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.Piece;
@@ -17,9 +18,10 @@ public class ConsoleBoardRenderer implements BoardRenderer {
     public String generateBoardForPrint(Board board) {
         StringBuilder boardBuilder = new StringBuilder();
         boardBuilder.repeat("-", 2 + board.getWidth()).append("\n");
-        boardBuilder.append(" ").append(String.join("", Board.getAlphabetLetters(board.getWidth()))).append(" \n");
+        boardBuilder.append(" ").append(String.join("", Alphabet.getAlphabetLetters(board.getWidth()))).append(" \n");
         for (int i = 0; i < board.getWidth(); i++) {
-            boardBuilder.append(board.getWidth() - i);
+            int row = i+1;
+            boardBuilder.append(row);
             for (int j = 0; j < board.getWidth(); j++) {
                 Optional<Piece> piece = board.getPiece(j, i);
                 String bgColor = (i+j) % 2 == 0 ? ColorService.BG_LIGHT_YELLOW : ColorService.BG_GREEN;
@@ -30,10 +32,10 @@ public class ConsoleBoardRenderer implements BoardRenderer {
                         ColorService.colorize(piece.map(_ -> "o").orElse(" "), bgColor, fgColor)
                 );
             }
-            boardBuilder.append(board.getWidth() - i);
+            boardBuilder.append(row);
             boardBuilder.append("\n");
         }
-        boardBuilder.append(" ").append(String.join("", Board.getAlphabetLetters(board.getWidth()))).append(" \n");
+        boardBuilder.append(" ").append(String.join("", Alphabet.getAlphabetLetters(board.getWidth()))).append(" \n");
         boardBuilder.repeat("-", 2 + board.getWidth());
         return boardBuilder.toString();
     }

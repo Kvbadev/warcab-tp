@@ -46,7 +46,7 @@ public final class ClientMain {
             eventRouter.registerHandlers(service.getHandlers());
         }
 
-        eventRouter.registerHandlers(List.of(new ErrorHandler(message -> consoleApp.showMessage(message))));
+        eventRouter.registerHandlers(List.of(new ErrorHandler(consoleApp::showMessage)));
 
         gameService.addLifecycleListener(new GameLifecycleListener() {
             @Override
