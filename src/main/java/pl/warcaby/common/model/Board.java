@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 
 import pl.warcaby.client.exception.BoardFieldEmptyException;
-import pl.warcaby.client.exception.MoveFieldParityException;
 import pl.warcaby.client.exception.MoveOutOfBoardException;
 
 public class Board {
@@ -47,14 +46,15 @@ public class Board {
         return new Board(this);
     }
 
-    public int move(List<BoardPosition> moves) throws MoveOutOfBoardException, MoveFieldParityException {
+    public int move(List<BoardPosition> moves) throws MoveOutOfBoardException {
         int sum = 0;
         var firstMove = moves.getFirst();
+        validateBounds(firstMove);
         var first = board[firstMove.y()][firstMove.x()];
         BoardPosition prev = null;
 
         for (var m : moves) {
-            validateMove(m);
+            validateBounds(m);
             if (prev != null)
                 sum += capturePieces(prev, m);
             else if (board[m.y()][m.x()] == null) throw new BoardFieldEmptyException();
@@ -69,11 +69,6 @@ public class Board {
         return sum;
     }
 
-
-    private void validateMove(BoardPosition p) {
-        validateBounds(p);
-        if ((p.y() + p.x()) % 2 == (leftBotColor == Color.BLACK ? 0 : 1)) throw new MoveFieldParityException();
-    }
 
     public void validateBounds(BoardPosition position) {
         if (position.x() < 0 || position.x() >= width || position.y() < 0 || position.y() >= width) {
