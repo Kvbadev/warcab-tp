@@ -9,21 +9,15 @@ import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
 import pl.warcaby.common.protocol.serverevents.RoomCreatedEvent;
 import pl.warcaby.common.protocol.serverevents.RoomJoinedEvent;
 import pl.warcaby.server.controller.EventSender;
-import pl.warcaby.server.controller.EventHandler;
-import pl.warcaby.server.controller.Service;
 import pl.warcaby.server.controller.session.Session;
 import pl.warcaby.server.room.api.RoomId;
 import pl.warcaby.server.room.api.RoomLifecycleListener;
 import pl.warcaby.server.room.api.RoomSnapshot;
-import pl.warcaby.server.room.handlers.CreateRoomHandler;
-import pl.warcaby.server.room.handlers.JoinRoomHandler;
-import pl.warcaby.server.room.handlers.LeaveRoomHandler;
-import pl.warcaby.server.room.handlers.SetPlayerReadyHandler;
 import pl.warcaby.server.room.model.RoomConfig;
 import pl.warcaby.server.room.model.RoomDomainException;
 import pl.warcaby.server.room.repository.RoomRepository;
 
-public class RoomService implements Service {
+public class RoomService {
     private final EventSender eventSender;
     private final RoomRepository repository;
     private final RoomIdGenerator idGenerator;
@@ -37,16 +31,6 @@ public class RoomService implements Service {
 
     public void addLifecycleListener(RoomLifecycleListener listener) {
         lifecycleListeners.add(listener);
-    }
-
-    @Override
-    public List<EventHandler> getHandlers() {
-        return List.of(
-            new CreateRoomHandler(this),
-            new JoinRoomHandler(this),
-            new SetPlayerReadyHandler(this),
-            new LeaveRoomHandler(this)
-        );
     }
 
     public void createRoom(Session session) {

@@ -41,21 +41,22 @@ public class Board {
 
     public int move(List<BoardPosition> moves) throws MoveOutOfBoardException, MoveFieldParityException {
         int sum = 0;
+        var firstMove = moves.getFirst();
+        var first = board[firstMove.y()][firstMove.x()];
         BoardPosition prev = null;
-        for(var m : moves) {
+
+        for (var m : moves) {
             validateMove(m);
-            if(prev != null)
-                sum+= capturePieces(prev, m);
-            else
-                if(board[m.y()][m.x()] == null) throw new BoardFieldEmptyException();
+            if (prev != null)
+                sum += capturePieces(prev, m);
+            else if (board[m.y()][m.x()] == null) throw new BoardFieldEmptyException();
             prev = m;
         }
 
-        var first = moves.getFirst();
         var last = moves.getLast();
 
-        board[last.y()][last.x()] = board[first.y()][first.x()];
-        board[first.y()][first.x()] = null;
+        board[last.y()][last.x()] = first;
+        board[firstMove.y()][firstMove.x()] = null;
 
         return sum;
     }
@@ -72,8 +73,8 @@ public class Board {
         BoardPosition previous = bestPath.getFirst();
         for (int i = 1; i < bestPath.size(); i++) {
             BoardPosition curr = bestPath.get(i);
-            BoardPosition between = new BoardPosition((previous.x() + curr.x()+1) / 2, (previous.y() + curr.y()+1) / 2);
-            if(board[between.y()][between.x()] == null) continue;
+            BoardPosition between = new BoardPosition((previous.x() + curr.x() + 1) / 2, (previous.y() + curr.y() + 1) / 2);
+            if (board[between.y()][between.x()] == null) continue;
 
             board[between.y()][between.x()] = null;
             counter++;

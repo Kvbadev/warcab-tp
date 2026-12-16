@@ -1,4 +1,4 @@
-package pl.warcaby.server.room.handlers;
+package pl.warcaby.server.controller.handlers;
 
 import pl.warcaby.common.protocol.clientevents.SetPlayerReadyEvent;
 import pl.warcaby.server.controller.AbstractEventHandler;
@@ -14,7 +14,6 @@ public class SetPlayerReadyHandler extends AbstractEventHandler {
     }
 
     public void handle(ClientSession session, SetPlayerReadyEvent event) {
-        boolean isReady = event.isReady();
-        roomService.setReady(session, isReady);
+        roomService.setReady(session, event.isReady());
     }
 }

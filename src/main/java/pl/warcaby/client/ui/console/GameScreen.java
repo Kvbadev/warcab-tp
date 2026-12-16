@@ -37,14 +37,12 @@ public class GameScreen implements ConsoleScreen, GameViewListener {
 
     @Override
     public void render() {
-        gameCommands.getCurrentGame().ifPresent(current -> {
-            if (current == null) {
-                return;
-            }
-            String turnInfo = current.isMyTurn() ? "Your turn" : "Oponent's turn";
-            System.out.println(turnInfo);
-            boardRenderer.render(current.board(), current.myColor());
-        });
+        if (gameCommands.getBoard() == null) {
+            return;
+        }
+        String turnInfo = (gameCommands.getCurrentTurn() == gameCommands.getMyColor()) ? "Your turn" : "Oponent's turn";
+        System.out.println(turnInfo);
+        boardRenderer.render(gameCommands.getBoard(), gameCommands.getMyColor());
     }
 
     @Override

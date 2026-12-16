@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import pl.warcaby.common.protocol.NetworkEvent;
 import pl.warcaby.common.protocol.clientevents.ClientEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 
@@ -18,7 +17,7 @@ public class EventRouter {
         }
     }
 
-    public void route(ClientSession session, NetworkEvent event) {
+    public void route(ClientSession session, ClientEvent event) {
         List<EventHandler> matchedHandlers = handlers.get(event.getClass());
         if (matchedHandlers == null) {
             throw new IllegalStateException("No handler for: " + event.getClass().getSimpleName());
@@ -26,7 +25,7 @@ public class EventRouter {
 
         for (EventHandler handler : matchedHandlers) {
             System.out.println("handling: " + handler.getClass().getSimpleName());
-            handler.handle(session, (ClientEvent) event);
+            handler.handle(session, event);
         }
     }
 }

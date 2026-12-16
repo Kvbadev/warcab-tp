@@ -13,12 +13,17 @@ public class RoomLifecycleListener {
     }
 
     public void onAllPlayersReady(RoomSnapshot room) {
-        eventSender.sendTo(room.allPlayers(), new GameStartedEvent(Color.WHITE));
+        for (int i = 0; i < room.allPlayers().size(); i++) {
+            var p = room.allPlayers().get(i);
+            eventSender.sendTo(p, new GameStartedEvent(i % 2 == 0 ? Color.BLACK : Color.WHITE, Color.WHITE));
+        }
 
     }
+
     public void onPlayerLeft(RoomSnapshot room, Session player) {
 
     }
+
     public void onRoomClosed(RoomId roomId) {
 
     }
