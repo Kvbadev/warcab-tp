@@ -41,7 +41,7 @@ public class InMemoryRoomRepository implements RoomRepository {
             }
             Room room = rooms.get(roomId);
             if (room == null) {
-                throw new IllegalStateException("Room does not exist");
+                throw new RoomDomainException("Room does not exist");
             }
             snapshotRef.set(room.addPlayer(player));
             return room;

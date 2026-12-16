@@ -1,3 +1,6 @@
 package pl.warcaby.common.protocol.clientevents;
 
-public record MakeMoveEvent(int fromX, int fromY, int toX, int toY) implements ClientEvent {}
+import pl.warcaby.common.model.GameMove;
+
+public record MakeMoveEvent(GameMove move) implements ClientEvent {
+}

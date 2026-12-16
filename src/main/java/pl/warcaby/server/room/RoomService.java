@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import pl.warcaby.common.protocol.serverevents.ErrorEvent;
-import pl.warcaby.common.protocol.serverevents.RoomLeftEvent;
+import pl.warcaby.common.protocol.serverevents.PlayerLeftEvent;
 import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
 import pl.warcaby.common.protocol.serverevents.RoomCreatedEvent;
 import pl.warcaby.common.protocol.serverevents.RoomJoinedEvent;
@@ -84,7 +84,7 @@ public class RoomService implements Service {
             if (room.isEmpty()) {
                 lifecycleListeners.forEach(listener -> listener.onRoomClosed(room.id()));
             } else {
-                eventSender.sendTo(room.allPlayers(), new RoomLeftEvent(session.getId()));
+                eventSender.sendTo(room.allPlayers(), new PlayerLeftEvent(session.getId()));
                 lifecycleListeners.forEach(listener -> listener.onPlayerLeft(room, session));
             }
         });

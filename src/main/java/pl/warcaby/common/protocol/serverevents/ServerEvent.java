@@ -3,4 +3,4 @@ package pl.warcaby.common.protocol.serverevents;
 import pl.warcaby.common.protocol.NetworkEvent;
 
 public sealed interface ServerEvent extends NetworkEvent
-    permits ErrorEvent, MoveAcceptedEvent, PlayerReadySetEvent, PlayerResignedEvent, RoomCreatedEvent, RoomJoinedEvent, RoomLeftEvent {}
+    permits ErrorEvent, GameStartedEvent, MoveMadeEvent, PlayerReadySetEvent, PlayerResignedEvent, RoomCreatedEvent, RoomJoinedEvent, PlayerLeftEvent {}

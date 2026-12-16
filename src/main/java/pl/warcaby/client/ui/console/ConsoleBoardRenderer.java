@@ -1,34 +1,23 @@
-package pl.warcaby.service;
+package pl.warcaby.client.ui.console;
 
-import pl.warcaby.model.Board;
-import pl.warcaby.model.Color;
-import pl.warcaby.model.GameMove;
-import pl.warcaby.model.Piece;
-
-import java.net.Socket;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
-public class ConsoleGameService extends GameService {
-    protected ConsoleGameService(Board board, Socket controllerSocket) {
-        super(board, controllerSocket);
-    }
+import pl.warcaby.client.ui.BoardRenderer;
+import pl.warcaby.common.model.Board;
+import pl.warcaby.common.model.Color;
+import pl.warcaby.common.model.Piece;
 
+public class ConsoleBoardRenderer implements BoardRenderer {
+    
     @Override
-    void sendMove(GameMove move) {
-
+    public void render(Board board, Color perspective) {
+        System.out.println(generateBoardForPrint(board));
     }
 
-    @Override
-    void showBoard() {
-        System.out.println(generateBoardForPrint());
-    }
-
-    String generateBoardForPrint() {
+    public String generateBoardForPrint(Board board) {
         StringBuilder boardBuilder = new StringBuilder();
         boardBuilder.repeat("-", 2 + board.getWidth()).append("\n");
-        boardBuilder.append(" ").append(String.join("", getAlphabetLetters(board.getWidth()))).append(" \n");
+        boardBuilder.append(" ").append(String.join("", Board.getAlphabetLetters(board.getWidth()))).append(" \n");
         for (int i = 0; i < board.getWidth(); i++) {
             boardBuilder.append(board.getWidth() - i);
             for (int j = 0; j < board.getWidth(); j++) {
@@ -44,12 +33,12 @@ public class ConsoleGameService extends GameService {
             boardBuilder.append(board.getWidth() - i);
             boardBuilder.append("\n");
         }
-        boardBuilder.append(" ").append(String.join("", getAlphabetLetters(board.getWidth()))).append(" \n");
+        boardBuilder.append(" ").append(String.join("", Board.getAlphabetLetters(board.getWidth()))).append(" \n");
         boardBuilder.repeat("-", 2 + board.getWidth());
         return boardBuilder.toString();
     }
 
-    private static class ColorService {
+    private static final class ColorService {
         static final String BG_GREEN = "\u001B[42m";
         static final String BG_LIGHT_YELLOW = "\u001B[103m";
         static final String FG_RED = "\u001B[31m";
@@ -60,14 +49,5 @@ public class ConsoleGameService extends GameService {
         static String colorize(String s, String... colors) {
             return String.join("", colors) + s + RESET;
         }
-    }
-
-    private static List<String> getAlphabetLetters(int count) {
-        int base = 97;
-        List<String> letters = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            letters.add(String.valueOf((char) base++));
-        }
-        return letters;
     }
 }
