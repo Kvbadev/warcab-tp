@@ -26,7 +26,7 @@ public class GameEngineService {
                 throw new IllegalMoveException("Select one of your pieces");
             }
             Board updatedBoard = board.copy();
-            updatedBoard.move(fields);
+            updatedBoard.move(move);
             return new GameState(updatedBoard, playerColor.opposite());
         } catch (MoveFieldParityException e) {
             throw new IllegalMoveException("Move contains a field that cannot be played on", e);

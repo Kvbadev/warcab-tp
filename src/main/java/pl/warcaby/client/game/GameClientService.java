@@ -65,7 +65,7 @@ public class GameClientService extends GameCommands implements Service {
             return;
         }
         Board updatedBoard = board.copy();
-        updatedBoard.move(move.fields());
+        updatedBoard.move(move);
         board = updatedBoard;
         currentTurn = currentTurn.next();
         viewListener.onGameChanged();
