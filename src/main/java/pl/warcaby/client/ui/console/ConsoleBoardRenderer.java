@@ -1,5 +1,8 @@
 package pl.warcaby.client.ui.console;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import pl.warcaby.client.ui.BoardRenderer;
@@ -12,31 +15,50 @@ public class ConsoleBoardRenderer implements BoardRenderer {
     
     @Override
     public void render(Board board, Color perspective) {
-        System.out.println(generateBoardForPrint(board));
+        System.out.println(generateBoardForPrint(board, perspective));
     }
 
-    public String generateBoardForPrint(Board board) {
+    public String generateBoardForPrint(Board board, Color perspective) {
+        int width = board.getWidth();
+        boolean isBlackPerspective = perspective == Color.BLACK;
+        int rowLabelWidth = String.valueOf(width).length();
+        String rowFormat = "%" + rowLabelWidth + "d";
+        String sidePadding = " ".repeat(rowLabelWidth);
+
+        List<String> letters = new ArrayList<>(Alphabet.getAlphabetLetters(width));
+        if (isBlackPerspective) {
+            Collections.reverse(letters);
+        }
+
+        String columnHeader = sidePadding + String.join("", letters) + sidePadding;
+
         StringBuilder boardBuilder = new StringBuilder();
-        boardBuilder.repeat("-", 2 + board.getWidth()).append("\n");
-        boardBuilder.append(" ").append(String.join("", Alphabet.getAlphabetLetters(board.getWidth()))).append(" \n");
-        for (int i = 0; i < board.getWidth(); i++) {
-            int row = i+1;
-            boardBuilder.append(row);
-            for (int j = 0; j < board.getWidth(); j++) {
-                Optional<Piece> piece = board.getPiece(j, i);
-                String bgColor = (i+j) % 2 == 0 ? ColorService.BG_LIGHT_YELLOW : ColorService.BG_GREEN;
+        boardBuilder.repeat("-", 2 * rowLabelWidth + width).append("\n");
+        boardBuilder.append(columnHeader).append(" \n");
+
+        for (int visRow = 0; visRow < width; visRow++) {
+            int y = isBlackPerspective ? (width - 1 - visRow) : visRow;
+            int rowNumber = width - y;
+            String rowLabel = String.format(rowFormat, rowNumber);
+
+            boardBuilder.append(rowLabel);
+            for (int visCol = 0; visCol < width; visCol++) {
+                int x = isBlackPerspective ? (width - 1 - visCol) : visCol;
+                Optional<Piece> piece = board.getPiece(x, y);
+
+                String bgColor = (x + y) % 2 == 0 ? ColorService.BG_LIGHT_YELLOW : ColorService.BG_GREEN;
                 String fgColor = piece
                         .map(p -> Color.BLACK.equals(p.color()) ? ColorService.FG_BLACK : ColorService.FG_WHITE)
                         .orElse("");
                 boardBuilder.append(
-                        ColorService.colorize(piece.map(_ -> "o").orElse(" "), bgColor, fgColor)
+                        ColorService.colorize(piece.map(_ -> "●").orElse(" "), bgColor, fgColor)
                 );
             }
-            boardBuilder.append(row);
-            boardBuilder.append("\n");
+            boardBuilder.append(rowLabel).append("\n");
         }
-        boardBuilder.append(" ").append(String.join("", Alphabet.getAlphabetLetters(board.getWidth()))).append(" \n");
-        boardBuilder.repeat("-", 2 + board.getWidth());
+
+        boardBuilder.append(columnHeader).append("\n");
+        boardBuilder.repeat("-", 2 * rowLabelWidth + width);
         return boardBuilder.toString();
     }
 
