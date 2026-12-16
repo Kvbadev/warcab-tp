@@ -1,13 +1,11 @@
 package pl.warcaby.common.model;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import pl.warcaby.client.exception.BoardFieldEmptyException;
-import pl.warcaby.client.exception.MoveFieldParityException;
 import pl.warcaby.client.exception.MoveOutOfBoardException;
+import pl.warcaby.client.exception.MoveFieldParityException;
 
 public class Board {
     private final Color leftBotColor;

@@ -2,20 +2,21 @@ package pl.warcaby.client.ui.console;
 
 import java.util.List;
 
-import pl.warcaby.client.game.GameCommands;
+import pl.warcaby.client.game.GameClientService;
 import pl.warcaby.client.game.GameViewListener;
 import pl.warcaby.client.ui.BoardRenderer;
 import pl.warcaby.client.ui.ScreenNavigator;
+import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.GameMove;
 
 public class GameScreen implements ConsoleScreen, GameViewListener {
-    private final GameCommands gameCommands;
+    private final GameClientService gameService;
     private final BoardRenderer boardRenderer;
     private final ScreenNavigator navigator;
 
-    public GameScreen(GameCommands gameCommands, BoardRenderer boardRenderer, ScreenNavigator navigator) {
-        this.gameCommands = gameCommands;
+    public GameScreen(GameClientService gameService, BoardRenderer boardRenderer, ScreenNavigator navigator) {
+        this.gameService = gameService;
         this.boardRenderer = boardRenderer;
         this.navigator = navigator;
     }
@@ -37,21 +38,22 @@ public class GameScreen implements ConsoleScreen, GameViewListener {
 
     @Override
     public void render() {
-        if (gameCommands.getBoard() == null) {
+        Board board = gameService.getBoard();
+        if (board == null) {
             return;
         }
-        String turnInfo = (gameCommands.getCurrentTurn() == gameCommands.getMyColor()) ? "Your turn" : "Oponent's turn";
+        String turnInfo = (gameService.getCurrentTurn() == gameService.getMyColor()) ? "Your turn" : "Oponent's turn";
         System.out.println(turnInfo);
-        boardRenderer.render(gameCommands.getBoard(), gameCommands.getMyColor());
+        boardRenderer.render(board, gameService.getMyColor());
     }
 
     @Override
     public void handleCommand(String command) {
         if ("move ".equals(command.substring(0,5))) {
             GameMove move = new GameMove(List.of(BoardPosition.fromString(command.substring(5, 7)), BoardPosition.fromString(command.substring(8, 10))));
-            gameCommands.requestMove(move);
+            gameService.requestMove(move);
         } else if ("resign".equals(command)) {
-            gameCommands.requestResign();
+            gameService.requestResign();
         } else {
             System.out.println("Unknown command");
         }

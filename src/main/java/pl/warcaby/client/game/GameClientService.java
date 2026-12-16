@@ -15,11 +15,15 @@ import pl.warcaby.common.model.GameMove;
 import pl.warcaby.common.protocol.clientevents.MakeMoveEvent;
 import pl.warcaby.common.protocol.clientevents.PlayerResigneEvent;
 
-public class GameClientService extends GameCommands implements Service {
+public class GameClientService implements Service {
     private final EventSender eventSender;
     private final List<GameLifecycleListener> lifecycleListeners = new CopyOnWriteArrayList<>();
 
     private volatile GameViewListener viewListener = new GameViewListener() {};
+
+    private Board board;
+    private Color myColor;
+    private Color currentTurn;
 
     public GameClientService(EventSender eventSender) {
         this.eventSender = eventSender;
@@ -42,13 +46,24 @@ public class GameClientService extends GameCommands implements Service {
         );
     }
 
-    @Override
     public void requestMove(GameMove gameMove) {
         eventSender.send(new MakeMoveEvent(gameMove));
     }
 
     public void requestResign() {
         eventSender.send(new PlayerResigneEvent());
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+
+    public Color getMyColor() {
+        return myColor;
+    }
+
+    public Color getCurrentTurn() {
+        return currentTurn;
     }
 
     public synchronized void onGameStarted(Color assignedColor, Color firstTurn) {

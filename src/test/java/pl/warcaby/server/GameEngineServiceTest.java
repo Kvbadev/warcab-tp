@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import pl.warcaby.client.exception.MoveFieldParityException;
 import pl.warcaby.client.exception.MoveOutOfBoardException;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.BoardPosition;
@@ -45,6 +46,27 @@ class GameEngineServiceTest {
         assertEquals(white, board.getPiece(from).orElseThrow());
         assertEquals(black, board.getPiece(captured).orElseThrow());
         assertTrue(board.getPiece(landing).isEmpty());
+    }
+
+    @Test
+    void rejectsUnplayableFieldsAtAnyStepOfTheMove() {
+        BoardPosition unplayable = new BoardPosition(4, 2);
+        board.getBoard()[unplayable.y()][unplayable.x()] = white;
+
+        assertInvalidParity(List.of(unplayable, landing));
+        assertInvalidParity(List.of(from, unplayable, landing));
+        assertInvalidParity(List.of(from, landing, unplayable));
+
+        assertEquals(white, board.getPiece(from).orElseThrow());
+        assertEquals(black, board.getPiece(captured).orElseThrow());
+        assertTrue(board.getPiece(landing).isEmpty());
+    }
+
+    private void assertInvalidParity(List<BoardPosition> fields) {
+        IllegalMoveException failure = assertThrows(
+                IllegalMoveException.class,
+                () -> engine.applyMove(state, Color.WHITE, new GameMove(fields)));
+        assertInstanceOf(MoveFieldParityException.class, failure.getCause());
     }
 
     @Test

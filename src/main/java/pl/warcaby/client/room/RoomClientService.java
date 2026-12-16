@@ -16,7 +16,7 @@ import pl.warcaby.common.protocol.clientevents.JoinRoomEvent;
 import pl.warcaby.common.protocol.clientevents.LeaveRoomEvent;
 import pl.warcaby.common.protocol.clientevents.SetPlayerReadyEvent;
 
-public class RoomClientService implements Service, RoomCommands {
+public class RoomClientService implements Service {
     private final EventSender eventSender;
     private volatile RoomViewListener viewListener = new RoomViewListener() {};
     private volatile ClientRoomState currentState;
