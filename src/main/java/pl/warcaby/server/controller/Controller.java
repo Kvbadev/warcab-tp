@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import pl.warcaby.common.protocol.EventSerializer;
 import pl.warcaby.common.protocol.NetworkEvent;
+import pl.warcaby.common.protocol.clientevents.ClientEvent;
 import pl.warcaby.common.protocol.clientevents.PlayerDisconnectEvent;
 import pl.warcaby.common.protocol.serverevents.ErrorEvent;
 import pl.warcaby.common.protocol.serverevents.ServerEvent;
@@ -40,7 +41,7 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
         sessionRegistry.find(context).ifPresent(session -> {
             boolean accepted = session.getActor().submit(() -> {
                 try {
-                    NetworkEvent event = eventSerializer.deserialize(payload);
+                    ClientEvent event = (ClientEvent) eventSerializer.deserialize(payload);
                     eventRouter.route(session, event);
                 } catch (Exception e) {
                     sendTo(session, new ErrorEvent("Could not process request"));
