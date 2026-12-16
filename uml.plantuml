@@ -1,0 +1,80 @@
+@startuml
+title Checkers - Core Class Diagram
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Shared Model" {
+    class Board {
+        + getPiece(position : BoardPosition) : Optional<Piece>
+        + move(positions : List<BoardPosition>) : int
+    }
+    class Piece <<record>> {
+        color : Color
+        queen : boolean
+    }
+    enum Color {
+        BLACK
+        WHITE
+    }
+    class BoardPosition <<record>> {
+        x : int
+        y : int
+    }
+    class GameMove <<record>>
+}
+
+package "Server" {
+    class RoomService {
+        + createRoom(session : Session) : void
+        + joinRoom(roomId : RoomId, session : Session) : void
+        + makeMove(session : Session, move : GameMove) : void
+    }
+    interface RoomRepository
+    class InMemoryRoomRepository
+    class Room
+    interface Session {
+        + getId() : String
+    }
+    class GameState <<record>> {
+        currentTurn : Color
+    }
+    class GameEngineService {
+        + applyMove(state : GameState, playerColor : Color, move : GameMove) : GameState
+    }
+    class GameMoveValidator
+}
+
+package "Client" {
+    class RoomClientService {
+        + requestJoinRoom(roomId : String) : void
+        + requestSetReady(isReady : boolean) : void
+    }
+    class ClientRoomState <<record>> {
+        roomId : String
+        playersReady : Map<String, Boolean>
+    }
+    class GameClientService {
+        + requestMove(move : GameMove) : void
+        + onMoveMade(move : GameMove) : void
+    }
+}
+
+Board --> "0..*" Piece : board squares
+Piece --> Color
+GameMove --> "0..*" BoardPosition : fields {ordered}
+
+RoomService --> RoomRepository
+InMemoryRoomRepository ..|> RoomRepository
+InMemoryRoomRepository --> "0..*" Room : rooms
+InMemoryRoomRepository --> GameEngineService
+Room --> "0..*" Session : players
+Room --> "0..1" GameState : game state
+Room ..> GameEngineService
+GameState --> Board : board
+GameEngineService *-- GameMoveValidator
+GameEngineService ..> GameMove
+
+RoomClientService --> "0..1" ClientRoomState : current state
+GameClientService --> "0..1" Board : board
+GameClientService ..> GameMove
+@enduml
