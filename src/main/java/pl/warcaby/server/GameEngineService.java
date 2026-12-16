@@ -15,7 +15,7 @@ public class GameEngineService {
         Board board = state.board();
         validator.validate(board, move, playerColor);
         Board updatedBoard = board.copy();
-        updatedBoard.move(move.fields());
+        updatedBoard.move(move);
         return new GameState(updatedBoard, playerColor.opposite());
     }
 }

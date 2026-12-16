@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import pl.warcaby.client.exception.BoardFieldEmptyException;
 import pl.warcaby.client.exception.MoveOutOfBoardException;
+import pl.warcaby.client.exception.MoveFieldParityException;
 
 public class Board {
     private final Color leftBotColor;
@@ -46,49 +46,52 @@ public class Board {
         return new Board(this);
     }
 
-    public int move(List<BoardPosition> moves) throws MoveOutOfBoardException {
-        int sum = 0;
-        var firstMove = moves.getFirst();
-        validateBounds(firstMove);
-        var first = board[firstMove.y()][firstMove.x()];
-        BoardPosition prev = null;
-
-        for (var m : moves) {
-            validateBounds(m);
-            if (prev != null)
-                sum += capturePieces(prev, m);
-            else if (board[m.y()][m.x()] == null) throw new BoardFieldEmptyException();
-            prev = m;
+    public void move(GameMove move) throws MoveOutOfBoardException, MoveFieldParityException {
+        validateMove(move);
+        List<BoardPosition> fields = move.fields();
+        if (Math.abs(fields.get(0).x() - fields.get(1).x()) == 1 && Math.abs(fields.get(0).y() - fields.get(1).y()) == 1) {
+            makeOneMove(fields.get(0), fields.get(1));
+        } else {
+            capturePieces(fields);
         }
-
-        var last = moves.getLast();
-
-        board[last.y()][last.x()] = first;
-        board[firstMove.y()][firstMove.x()] = null;
-
-        return sum;
     }
 
+    private void makeOneMove(BoardPosition oldPos, BoardPosition newPos) {
+        Piece piece = board[oldPos.y()][oldPos.x()];
+        board[oldPos.y()][oldPos.x()] = null;
+        board[newPos.y()][newPos.x()] = piece;
+    }
+
+    private void capturePieces(List<BoardPosition> fields) {
+        for (int i = 0; i < fields.size() - 1; i++) {
+            capturePiece(fields.get(i), fields.get(i + 1));
+        }
+    }
+    
+    private void capturePiece(BoardPosition oldPos, BoardPosition newPos) {
+        Piece piece = board[oldPos.y()][oldPos.x()];
+        board[oldPos.y()][oldPos.x()] = null;
+        BoardPosition between = new BoardPosition((oldPos.x() + newPos.x()) / 2, (oldPos.y() + newPos.y()) / 2);
+        board[between.y()][between.x()] = null;
+        board[newPos.y()][newPos.x()] = piece;
+    }
+
+    public void validateMove(GameMove move) {
+        List<BoardPosition> poses = move.fields();
+        for (BoardPosition pos : poses) {
+            validatePos(pos);
+        }
+    }
+
+    private void validatePos(BoardPosition p) {
+        validateBounds(p);
+        if ((p.y() + p.x()) % 2 == (leftBotColor == Color.BLACK ? 0 : 1)) throw new MoveFieldParityException();
+    }
 
     public void validateBounds(BoardPosition position) {
         if (position.x() < 0 || position.x() >= width || position.y() < 0 || position.y() >= width) {
             throw new MoveOutOfBoardException();
         }
-    }
-
-    private int capturePieces(BoardPosition oldPos, BoardPosition newPos) {
-        int counter = 0;
-        List<BoardPosition> bestPath = findBestPath(oldPos, newPos);
-        BoardPosition previous = bestPath.getFirst();
-        for (int i = 1; i < bestPath.size(); i++) {
-            BoardPosition curr = bestPath.get(i);
-            BoardPosition between = new BoardPosition((previous.x() + curr.x() + 1) / 2, (previous.y() + curr.y() + 1) / 2);
-            if (board[between.y()][between.x()] == null) continue;
-
-            board[between.y()][between.x()] = null;
-            counter++;
-        }
-        return counter;
     }
 
     private List<BoardPosition> findBestPath(BoardPosition oldPos, BoardPosition newPos) {
