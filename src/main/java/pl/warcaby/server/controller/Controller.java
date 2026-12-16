@@ -1,7 +1,9 @@
 package pl.warcaby.server.controller;
 
+import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import pl.warcaby.common.protocol.EventSerializer;
 import pl.warcaby.common.protocol.NetworkEvent;
@@ -18,6 +20,7 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
     private final SessionRegistry sessionRegistry;
     private final EventRouter eventRouter;
     private final EventSerializer eventSerializer;
+    private final AtomicBoolean closed = new AtomicBoolean(false);
 
     public Controller(SessionRegistry sessionRegistry, EventRouter eventRouter, EventSerializer eventSerializer) {
         this.sessionRegistry = sessionRegistry;
@@ -33,6 +36,7 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
 
     @Override
     public void onPacketReceived(ChannelContext context, byte[] payload) {
+        System.out.println("Doing packet");
         sessionRegistry.find(context).ifPresent(session -> {
             boolean accepted = session.getActor().submit(() -> {
                 try {
@@ -40,12 +44,12 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
                     eventRouter.route(session, event);
                 } catch (Exception e) {
                     sendTo(session, new ErrorEvent("Could not process request"));
-                    System.out.println("Error sent");
-                    System.out.println(e);
+                    System.err.println("Error processing event for session " + session.getId() + ": " + e.getMessage());
                 }
             });
             if (!accepted) {
-                sendTo(session, new ErrorEvent("Could not handle the request"));
+                System.err.println("Session queue overflow, disconnecting client: " + session.getId());
+                closeChannelQuietly(context);
             }
         });
     }
@@ -74,11 +78,26 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
     public void onDisconnected(ChannelContext context) {
         sessionRegistry.unregister(context).ifPresent(session -> {
             System.out.println("Client disconnected: " + session.getId());
-            session.getActor().closeAfter(() -> eventRouter.route(session, new PlayerDisconnectEvent()));
+            session.getActor().closeAfter(() -> {
+                try {
+                    eventRouter.route(session, new PlayerDisconnectEvent());
+                } catch (Exception e) {
+                    System.err.println("Error handling disconnect for session: " + session.getId() + ": " + e.getMessage());
+                }
+            });
         });
     }
 
+    @Override
     public void close() {
-        sessionRegistry.closeAll();
+        if (closed.compareAndSet(false, true)) {
+            sessionRegistry.closeAll();
+        }
+    }
+
+    private void closeChannelQuietly(ChannelContext context) {
+        try {
+            context.getChannel().close();
+        } catch (IOException e) {}
     }
 }

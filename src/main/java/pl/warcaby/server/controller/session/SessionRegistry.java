@@ -2,6 +2,7 @@ package pl.warcaby.server.controller.session;
 
 import pl.warcaby.server.network.ChannelContext;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,16 +12,14 @@ public class SessionRegistry {
     private final Map<ChannelContext, ClientSession> sessions = new ConcurrentHashMap<>();
 
     public ClientSession register(ChannelContext context) {
-        String sessionId = UUID.randomUUID().toString();
-        SessionActor actor = new SessionActor(sessionId);
-        ClientSession session = new ClientSession(sessionId, context, actor);
-
-        sessions.put(context, session);
-        return session;
+        return sessions.computeIfAbsent(context, ctx -> {
+            String sessionId = UUID.randomUUID().toString();
+            SessionActor actor = SessionActor.start(sessionId);
+            return new ClientSession(sessionId, ctx, actor);
+        });
     }
 
     public Optional<ClientSession> find(ChannelContext context) {
-        System.out.println("Found session");
         return Optional.ofNullable(sessions.get(context));
     }
 
@@ -29,7 +28,16 @@ public class SessionRegistry {
     }
 
     public void closeAll() {
-        sessions.values().forEach(session -> session.getActor().forceClose());
-        sessions.clear();
+        var iterator = sessions.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry = iterator.next();
+            iterator.remove();
+
+            ClientSession session = entry.getValue();
+            session.getActor().forceClose();
+            try {
+                entry.getKey().getChannel().close();
+            } catch (IOException e) {}
+        }
     }
 }

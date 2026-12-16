@@ -7,6 +7,7 @@ import pl.warcaby.common.protocol.json.ServerJsonEventSerializer;
 import pl.warcaby.server.controller.Controller;
 import pl.warcaby.server.controller.EventRouter;
 import pl.warcaby.server.controller.Service;
+import pl.warcaby.server.controller.handlers.PlayerDisconnectHandler;
 import pl.warcaby.server.controller.session.SessionRegistry;
 import pl.warcaby.server.network.NetworkServer;
 import pl.warcaby.server.room.RoomIdGenerator;
@@ -38,6 +39,10 @@ public final class ServerMain {
         for (Service service : services) {
             eventRouter.registerHandlers(service.getHandlers());
         }
+
+        PlayerDisconnectHandler disconnectHandler = new PlayerDisconnectHandler();
+        disconnectHandler.addDisconnectListener(roomService::leaveRoom);
+        eventRouter.registerHandlers(List.of(disconnectHandler));
 
         NetworkServer server = new NetworkServer(port, ioThreads, controller);
 

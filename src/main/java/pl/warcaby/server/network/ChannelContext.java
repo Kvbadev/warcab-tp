@@ -34,13 +34,12 @@ public class ChannelContext {
     }
 
     public void send(byte[] payload) {
-        System.out.println("Sending " + payload);
         ByteBuffer encoded = PacketCodec.encode(payload);
         writeQueue.offer(encoded);
         worker.requestWrite(selectionKey);
     }
 
-    SocketChannel getChannel() {
+    public SocketChannel getChannel() {
         return channel;
     }
 

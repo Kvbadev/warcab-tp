@@ -28,7 +28,7 @@ public class Controller implements NetworkListener, EventSender {
             NetworkEvent event = eventSerializer.deserialize(payload);
             eventRouter.route(event);
         } catch (Exception e) {
-            System.out.print("Could not deserialize data from server");
+            System.out.print("Could not deserialize data from server" + e.getMessage());
         }
     }
 

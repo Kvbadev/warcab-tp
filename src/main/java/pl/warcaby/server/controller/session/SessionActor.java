@@ -5,7 +5,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class SessionActor {
+public final class SessionActor {
     private static final int MAX_QUEUE_SIZE = 256;
 
     private final BlockingQueue<Runnable> taskQueue = new LinkedBlockingQueue<>(MAX_QUEUE_SIZE);
@@ -13,29 +13,32 @@ public class SessionActor {
     private final Thread thread;
     private volatile boolean running = true;
 
-    public SessionActor(String sessionId) {
-        this.thread = Thread.ofVirtual().name("client-thread-" + sessionId).start(this::runLoop);
+    private SessionActor(String sessionId) {
+        this.thread = Thread.ofVirtual().name("client-thread-" + sessionId).unstarted(this::runLoop);
+    }
+
+    public static SessionActor start(String sessionId) {
+        SessionActor actor = new SessionActor(sessionId);
+        actor.thread.start();
+        return actor;
     }
 
     public boolean submit(Runnable task) {
         if (!accept.get()) {
             return false;
         }
-
         return taskQueue.offer(task);
     }
 
-    public void runLoop() {
+    private void runLoop() {
         try {
             while (running) {
                 Runnable task = taskQueue.take();
-                System.out.println("Doing task by " + thread.getName());
                 try {
                     task.run();
                 } catch (Exception e) {
-                    System.out.println("Error in client session thread: " + e.getMessage());
+                    System.out.println("Error in " + thread.getName() + ": " + e.getMessage());
                 }
-                System.out.println("Task done");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -59,7 +62,10 @@ public class SessionActor {
 
         if (!taskQueue.offer(killTask)) {
             taskQueue.clear();
-            taskQueue.offer(killTask);
+            if (!taskQueue.offer(killTask)) {
+                running = false;
+                thread.interrupt();
+            }
         }
     }
 

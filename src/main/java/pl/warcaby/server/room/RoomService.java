@@ -18,7 +18,7 @@ import pl.warcaby.server.room.api.RoomSnapshot;
 import pl.warcaby.server.room.handlers.CreateRoomHandler;
 import pl.warcaby.server.room.handlers.JoinRoomHandler;
 import pl.warcaby.server.room.handlers.LeaveRoomHandler;
-import pl.warcaby.server.room.handlers.PlayerReadyHandler;
+import pl.warcaby.server.room.handlers.SetPlayerReadyHandler;
 import pl.warcaby.server.room.model.RoomConfig;
 import pl.warcaby.server.room.model.RoomDomainException;
 import pl.warcaby.server.room.repository.RoomRepository;
@@ -44,7 +44,7 @@ public class RoomService implements Service {
         return List.of(
             new CreateRoomHandler(this),
             new JoinRoomHandler(this),
-            new PlayerReadyHandler(this),
+            new SetPlayerReadyHandler(this),
             new LeaveRoomHandler(this)
         );
     }

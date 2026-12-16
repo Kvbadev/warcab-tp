@@ -10,10 +10,11 @@ import pl.warcaby.client.controller.Service;
 import pl.warcaby.client.room.handlers.RoomCreatedHandler;
 import pl.warcaby.client.room.handlers.RoomJoinedHandler;
 import pl.warcaby.client.room.handlers.PlayerLeftHandler;
+import pl.warcaby.client.room.handlers.PlayerReadySetHandler;
 import pl.warcaby.common.protocol.clientevents.CreateRoomEvent;
 import pl.warcaby.common.protocol.clientevents.JoinRoomEvent;
 import pl.warcaby.common.protocol.clientevents.LeaveRoomEvent;
-import pl.warcaby.common.protocol.clientevents.PlayerReadyEvent;
+import pl.warcaby.common.protocol.clientevents.SetPlayerReadyEvent;
 
 public class RoomClientService implements Service, RoomCommands {
     private final EventSender eventSender;
@@ -32,8 +33,9 @@ public class RoomClientService implements Service, RoomCommands {
     public List<EventHandler> getHandlers() {
         return List.of(
             new RoomCreatedHandler(this),
-            new PlayerLeftHandler(this),
-            new RoomJoinedHandler(this)
+            new RoomJoinedHandler(this),
+            new PlayerReadySetHandler(this),
+            new PlayerLeftHandler(this)
         );
     }
 
@@ -58,7 +60,7 @@ public class RoomClientService implements Service, RoomCommands {
         if (currentState == null) {
             throw new IllegalStateException("You are not in a room");
         }
-        eventSender.send(new PlayerReadyEvent(isReady));
+        eventSender.send(new SetPlayerReadyEvent(isReady));
     }
 
     public void requestLeaveRoom() {
