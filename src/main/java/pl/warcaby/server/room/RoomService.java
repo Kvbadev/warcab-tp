@@ -3,21 +3,28 @@ package pl.warcaby.server.room;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import pl.warcaby.common.model.GameMove;
+import pl.warcaby.common.model.IllegalMoveException;
 import pl.warcaby.common.protocol.serverevents.ErrorEvent;
+import pl.warcaby.common.protocol.serverevents.MoveMadeEvent;
 import pl.warcaby.common.protocol.serverevents.PlayerLeftEvent;
 import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
 import pl.warcaby.common.protocol.serverevents.RoomCreatedEvent;
 import pl.warcaby.common.protocol.serverevents.RoomJoinedEvent;
+import pl.warcaby.server.controller.EventHandler;
 import pl.warcaby.server.controller.EventSender;
+import pl.warcaby.server.controller.Service;
+import pl.warcaby.server.controller.handlers.MakeMoveHandler;
 import pl.warcaby.server.controller.session.Session;
 import pl.warcaby.server.room.api.RoomId;
 import pl.warcaby.server.room.api.RoomLifecycleListener;
+import pl.warcaby.server.room.api.RoomReadyResult;
 import pl.warcaby.server.room.api.RoomSnapshot;
 import pl.warcaby.server.room.model.RoomConfig;
 import pl.warcaby.server.room.model.RoomDomainException;
 import pl.warcaby.server.room.repository.RoomRepository;
 
-public class RoomService {
+public class RoomService implements Service {
     private final EventSender eventSender;
     private final RoomRepository repository;
     private final RoomIdGenerator idGenerator;
@@ -31,6 +38,11 @@ public class RoomService {
 
     public void addLifecycleListener(RoomLifecycleListener listener) {
         lifecycleListeners.add(listener);
+    }
+
+    @Override
+    public List<EventHandler> getHandlers() {
+        return List.of(new MakeMoveHandler(this::makeMove));
     }
 
     public void createRoom(Session session) {
@@ -51,19 +63,30 @@ public class RoomService {
         }
     }
 
-    public void setReady(Session session, boolean isReady) {
+    public synchronized void setReady(Session session, boolean isReady) {
         try {
-            RoomSnapshot room = repository.setReady(session, isReady);
+            RoomReadyResult result = repository.setReady(session, isReady);
+            RoomSnapshot room = result.room();
             eventSender.sendTo(room.allPlayers(), new PlayerReadySetEvent(session.getId(), isReady));
-            if (room.isAllReady()) {
-                lifecycleListeners.forEach(listener -> listener.onAllPlayersReady(room));
-            }
+            result.firstTurn().ifPresent(firstTurn ->
+                lifecycleListeners.forEach(listener -> listener.onGameStarted(room, firstTurn)));
         } catch (RoomDomainException e) {
             eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
         }
     }
 
-    public void leaveRoom(Session session) {
+    public synchronized void makeMove(Session session, GameMove move) {
+        RoomSnapshot room;
+        try {
+            room = repository.makeMove(session, move);
+        } catch (RoomDomainException | IllegalMoveException e) {
+            eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
+            return;
+        }
+        eventSender.sendTo(room.allPlayers(), new MoveMadeEvent(move));
+    }
+
+    public synchronized void leaveRoom(Session session) {
         repository.leave(session).ifPresent(room -> {
             if (room.isEmpty()) {
                 lifecycleListeners.forEach(listener -> listener.onRoomClosed(room.id()));

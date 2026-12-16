@@ -5,8 +5,11 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
+import pl.warcaby.common.model.GameMove;
+import pl.warcaby.server.GameEngineService;
 import pl.warcaby.server.controller.session.Session;
 import pl.warcaby.server.room.api.RoomId;
+import pl.warcaby.server.room.api.RoomReadyResult;
 import pl.warcaby.server.room.api.RoomSnapshot;
 import pl.warcaby.server.room.model.Room;
 import pl.warcaby.server.room.model.RoomConfig;
@@ -15,6 +18,11 @@ import pl.warcaby.server.room.model.RoomDomainException;
 public class InMemoryRoomRepository implements RoomRepository {
     private final Map<RoomId, Room> rooms = new ConcurrentHashMap<>();
     private final Map<String, Room> playerRooms = new ConcurrentHashMap<>();
+    private final GameEngineService gameEngine;
+
+    public InMemoryRoomRepository(GameEngineService gameEngine) {
+        this.gameEngine = gameEngine;
+    }
 
     @Override
     public RoomSnapshot create(RoomId roomId, RoomConfig config, Session creator) {
@@ -51,12 +59,21 @@ public class InMemoryRoomRepository implements RoomRepository {
     }
 
     @Override
-    public RoomSnapshot setReady(Session session, boolean isReady) {
+    public RoomReadyResult setReady(Session session, boolean isReady) {
+        return requireRoom(session).setPlayerReady(session, isReady);
+    }
+
+    @Override
+    public RoomSnapshot makeMove(Session session, GameMove move) {
+        return requireRoom(session).makeMove(session, move, gameEngine);
+    }
+
+    private Room requireRoom(Session session) {
         Room room = playerRooms.get(session.getId());
         if (room == null) {
             throw new RoomDomainException("You are not in any room");
         }
-        return room.setPlayerReady(session, isReady);
+        return room;
     }
 
     @Override

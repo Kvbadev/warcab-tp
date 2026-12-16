@@ -1,61 +1,50 @@
 package pl.warcaby.server;
 
-import pl.warcaby.common.model.Board;
-import pl.warcaby.common.model.Color;
-import pl.warcaby.common.model.Player;
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
-import pl.warcaby.common.protocol.clientevents.MakeMoveEvent;
-import pl.warcaby.common.protocol.clientevents.SetPlayerReadyEvent;
-import pl.warcaby.common.protocol.serverevents.GameStartedEvent;
-import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
-import pl.warcaby.server.controller.EventHandler;
-import pl.warcaby.server.controller.Service;
-import pl.warcaby.server.controller.session.ClientSession;
-
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
-public class GameEngineService implements Service {
-    private final Board board;
-    private final Map<String, Player> idPlayerMap;
-    private Color currentTurn;
+import pl.warcaby.client.exception.BoardFieldEmptyException;
+import pl.warcaby.client.exception.MoveFieldParityException;
+import pl.warcaby.client.exception.MoveOutOfBoardException;
+import pl.warcaby.common.model.Board;
+import pl.warcaby.common.model.BoardPosition;
+import pl.warcaby.common.model.Color;
+import pl.warcaby.common.model.GameMove;
+import pl.warcaby.common.model.IllegalMoveException;
 
-    public GameEngineService(Board board, Map<String, Player> idPlayerMap) {
-        this.board = board;
-        this.idPlayerMap = idPlayerMap;
+public class GameEngineService {
+    public GameState applyMove(GameState state, Color playerColor, GameMove move) {
+        if (state.currentTurn() != playerColor) {
+            throw new IllegalMoveException("It is not your turn");
+        }
+        List<BoardPosition> fields = getFields(move);
+        BoardPosition start = fields.getFirst();
+        Board board = state.board();
+        try {
+            board.validateBounds(start);
+            if (board.getPiece(start).filter(piece -> piece.color() == playerColor).isEmpty()) {
+                throw new IllegalMoveException("Select one of your pieces");
+            }
+            Board updatedBoard = board.copy();
+            updatedBoard.move(fields);
+            return new GameState(updatedBoard, playerColor.opposite());
+        } catch (MoveFieldParityException e) {
+            throw new IllegalMoveException("Move contains a field that cannot be played on", e);
+        } catch (MoveOutOfBoardException e) {
+            throw new IllegalMoveException("Move contains a field outside the board", e);
+        } catch (BoardFieldEmptyException e) {
+            throw new IllegalMoveException("Select one of your pieces", e);
+        }
     }
 
-
-    public void onError(String errorMessage) {
-        System.out.println(errorMessage);
-    }
-
-    @Override
-    public List<EventHandler> getHandlers() {
-        return List.of(
-                new EventHandler() {
-                    @Override
-                    public Class<? extends ClientEvent> supportedEventType() {
-                        return MakeMoveEvent.class;
-                    }
-
-                    @Override
-                    public void handle(ClientSession session, ClientEvent event) {
-                        Player p = idPlayerMap.get(session.getId());
-
-                    }
-                },
-                new EventHandler() {
-                    @Override
-                    public Class<? extends ClientEvent> supportedEventType() {
-                        return SetPlayerReadyEvent.class;
-                    }
-
-                    @Override
-                    public void handle(ClientSession session, ClientEvent event) {
-
-                    }
-                }
-        );
+    private static List<BoardPosition> getFields(GameMove move) {
+        List<BoardPosition> fields = move == null ? null : move.fields();
+        if (fields == null || fields.size() < 2) {
+            throw new IllegalMoveException("A move needs a starting field and a destination");
+        }
+        if (fields.stream().anyMatch(Objects::isNull)) {
+            throw new IllegalMoveException("Move contains a missing field");
+        }
+        return fields;
     }
 }

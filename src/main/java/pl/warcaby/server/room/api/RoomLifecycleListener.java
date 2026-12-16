@@ -12,10 +12,9 @@ public class RoomLifecycleListener {
         this.eventSender = eventSender;
     }
 
-    public void onAllPlayersReady(RoomSnapshot room) {
-        for (int i = 0; i < room.allPlayers().size(); i++) {
-            var p = room.allPlayers().get(i);
-            eventSender.sendTo(p, new GameStartedEvent(i % 2 == 0 ? Color.BLACK : Color.WHITE, Color.WHITE));
+    public void onGameStarted(RoomSnapshot room, Color firstTurn) {
+        for (Session player : room.allPlayers()) {
+            eventSender.sendTo(player, new GameStartedEvent(room.playerColor(player), firstTurn));
         }
 
     }

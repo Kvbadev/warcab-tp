@@ -22,6 +22,16 @@ public class Board {
         this.board = initiateBoard(width);
     }
 
+    private Board(Board source) {
+        this.leftBotColor = source.leftBotColor;
+        this.width = source.width;
+        this.piecesCount = source.piecesCount;
+        this.board = new Piece[width][];
+        for (int row = 0; row < width; row++) {
+            board[row] = source.board[row].clone();
+        }
+    }
+
     public static Board standardCheckerBoard() {
         return new Board(Color.BLACK, 8, 12);
     }
@@ -32,6 +42,10 @@ public class Board {
 
     public Optional<Piece> getPiece(BoardPosition pos) {
         return Optional.ofNullable(board[pos.y()][pos.x()]);
+    }
+
+    public Board copy() {
+        return new Board(this);
     }
 
     public int move(BoardPosition oldBoardPos, BoardPosition newBoardPos) throws MoveOutOfBoardException, MoveFieldParityException {
@@ -63,8 +77,14 @@ public class Board {
 
 
     private void validateMove(BoardPosition p) {
-        if (p.y() >= width || p.x() >= width || p.y() < 0 || p.x() < 0) throw new MoveOutOfBoardException();
+        validateBounds(p);
         if ((p.y() + p.x()) % 2 == (leftBotColor == Color.BLACK ? 0 : 1)) throw new MoveFieldParityException();
+    }
+
+    public void validateBounds(BoardPosition position) {
+        if (position.x() < 0 || position.x() >= width || position.y() < 0 || position.y() >= width) {
+            throw new MoveOutOfBoardException();
+        }
     }
 
     private int capturePieces(BoardPosition oldPos, BoardPosition newPos) {

@@ -3,7 +3,9 @@ package pl.warcaby.server.room.api;
 import java.util.List;
 import java.util.Set;
 
+import pl.warcaby.common.model.Color;
 import pl.warcaby.server.controller.session.Session;
+import pl.warcaby.server.room.model.RoomDomainException;
 import pl.warcaby.server.room.model.RoomState;
 
 public record RoomSnapshot(
@@ -26,5 +28,13 @@ public record RoomSnapshot(
 
     public List<Session> allPlayers() {
         return players;
+    }
+
+    public Color playerColor(Session player) {
+        int index = players.indexOf(player);
+        if (index < 0) {
+            throw new RoomDomainException("You are not in the room");
+        }
+        return index % 2 == 0 ? Color.BLACK : Color.WHITE;
     }
 }

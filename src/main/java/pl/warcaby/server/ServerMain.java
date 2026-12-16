@@ -1,10 +1,8 @@
 package pl.warcaby.server;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 
-import pl.warcaby.common.model.Board;
 import pl.warcaby.common.protocol.json.ServerJsonEventSerializer;
 import pl.warcaby.server.controller.Controller;
 import pl.warcaby.server.controller.EventRouter;
@@ -35,12 +33,8 @@ public final class ServerMain {
 
         RoomService roomService = new RoomService(
                 controller,
-                new InMemoryRoomRepository(),
+                new InMemoryRoomRepository(new GameEngineService()),
                 RoomIdGenerator.uuidShort()
-        );
-        GameEngineService gameEngineService = new GameEngineService(
-                Board.standardCheckerBoard(),
-                new HashMap<>()
         );
         roomService.addLifecycleListener(new RoomLifecycleListener(controller));
 
@@ -53,7 +47,7 @@ public final class ServerMain {
                 new LeaveRoomHandler(roomService),
                 disconnectHandler
         ));
-        eventRouter.registerHandlers(gameEngineService.getHandlers());
+        eventRouter.registerHandlers(roomService.getHandlers());
 
         NetworkServer server = new NetworkServer(port, ioThreads, controller);
 

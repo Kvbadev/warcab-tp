@@ -8,6 +8,7 @@ import pl.warcaby.client.controller.EventSender;
 import pl.warcaby.client.controller.Service;
 import pl.warcaby.client.game.handlers.GameEndedHandler;
 import pl.warcaby.client.game.handlers.GameStartedHandler;
+import pl.warcaby.client.game.handlers.MoveMadeHandler;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
@@ -36,7 +37,8 @@ public class GameClientService extends GameCommands implements Service {
     public List<EventHandler> getHandlers() {
         return List.of(
             new GameEndedHandler(this),
-            new GameStartedHandler(this)
+            new GameStartedHandler(this),
+            new MoveMadeHandler(this)
         );
     }
 
@@ -58,12 +60,14 @@ public class GameClientService extends GameCommands implements Service {
         viewListener.onGameChanged();
     }
 
-    public synchronized void onMoveMade(GameMove move, Color nextTurn) {
+    public synchronized void onMoveMade(GameMove move) {
         if (board == null) {
             return;
         }
-        board.move(move.fields());
-        currentTurn = nextTurn;
+        Board updatedBoard = board.copy();
+        updatedBoard.move(move.fields());
+        board = updatedBoard;
+        currentTurn = currentTurn.next();
         viewListener.onGameChanged();
     }
 

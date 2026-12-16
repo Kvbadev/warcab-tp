@@ -13,6 +13,6 @@ public class MoveMadeHandler extends AbstractEventHandler {
     }
 
     public void handle(MoveMadeEvent event) {
-        gameService.onMoveMade(event.move(), event.nextTurn());
+        gameService.onMoveMade(event.move());
     }
 }
