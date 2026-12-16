@@ -1,6 +1,5 @@
 package pl.warcaby.common.model;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -46,11 +45,6 @@ public class Board {
 
     public Board copy() {
         return new Board(this);
-    }
-
-    public int move(BoardPosition oldBoardPos, BoardPosition newBoardPos) throws MoveOutOfBoardException, MoveFieldParityException {
-        validateMove(newBoardPos);
-        return capturePieces(oldBoardPos, newBoardPos);
     }
 
     public int move(List<BoardPosition> moves) throws MoveOutOfBoardException, MoveFieldParityException {

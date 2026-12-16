@@ -1,4 +1,4 @@
-package pl.warcaby.server.controller.handlers;
+package pl.warcaby.server.room.handlers;
 
 import pl.warcaby.common.protocol.clientevents.LeaveRoomEvent;
 import pl.warcaby.server.controller.AbstractEventHandler;

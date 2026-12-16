@@ -1,15 +1,15 @@
 package pl.warcaby.client.ui.console;
 
-import pl.warcaby.client.room.RoomCommands;
+import pl.warcaby.client.room.RoomClientService;
 import pl.warcaby.client.room.RoomViewListener;
 import pl.warcaby.client.ui.ScreenNavigator;
 
 public class RoomScreen implements ConsoleScreen, RoomViewListener {
-    private final RoomCommands roomCommands;
+    private final RoomClientService roomService;
     private final ScreenNavigator navigator;
 
-    public RoomScreen(RoomCommands roomCommands, ScreenNavigator navigator) {
-        this.roomCommands = roomCommands;
+    public RoomScreen(RoomClientService roomService, ScreenNavigator navigator) {
+        this.roomService = roomService;
         this.navigator = navigator;
     }
 
@@ -30,7 +30,7 @@ public class RoomScreen implements ConsoleScreen, RoomViewListener {
 
     @Override
     public void render() {
-        roomCommands.getCurrentRoom().ifPresent(current -> {
+        roomService.getCurrentRoom().ifPresent(current -> {
             System.out.println("- Room " + current.roomId() + " -");
             current.playersReady().forEach((playerId, isReady) -> {
                 System.out.println(" - " + playerId + " : " + (isReady ? "ready" : "waiting"));
@@ -42,11 +42,11 @@ public class RoomScreen implements ConsoleScreen, RoomViewListener {
     @Override
     public void handleCommand(String command) {
         if ("ready".equals(command)) {
-            roomCommands.requestSetReady(true);
+            roomService.requestSetReady(true);
         } else if ("unready".equals(command)) {
-            roomCommands.requestSetReady(false);
+            roomService.requestSetReady(false);
         } else if ("leave".equals(command)) {
-            roomCommands.requestLeaveRoom();
+            roomService.requestLeaveRoom();
         } else {
             System.out.println("Unknow command");
         }
