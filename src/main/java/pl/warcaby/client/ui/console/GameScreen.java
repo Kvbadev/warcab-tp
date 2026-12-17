@@ -49,7 +49,7 @@ public class GameScreen implements ConsoleScreen, GameViewListener {
 
     @Override
     public void handleCommand(String command) {
-        if ("move ".equals(command.substring(0,5)) && command.length() >= 11) {
+        if ("move ".equals(command.substring(0,5)) && command.length() >= 10) {
             GameMove move = new GameMove(List.of(BoardPosition.fromString(command.substring(5, 7)), BoardPosition.fromString(command.substring(8, 10))));
             gameService.requestMove(move);
         } else if ("resign".equals(command)) {
