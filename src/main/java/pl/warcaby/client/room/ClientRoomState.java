@@ -2,6 +2,7 @@ package pl.warcaby.client.room;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public record ClientRoomState(
@@ -24,6 +25,12 @@ public record ClientRoomState(
         return new ClientRoomState(roomId, updated);
     }
 
+    public ClientRoomState withPlayersJoined(List<String> playerIds) {
+        Map<String, Boolean> updated = new LinkedHashMap<>(playersReady);
+        playerIds.forEach(playerId -> updated.putIfAbsent(playerId, false));
+        return new ClientRoomState(roomId, updated);
+    }
+
     public ClientRoomState withPlayerReady(String playerId, boolean isReady) {
         if (!playersReady.containsKey(playerId)) {
             return this;
@@ -43,10 +50,9 @@ public record ClientRoomState(
 
     public ClientRoomState withPlayerLeft(String playerId) {
         Map<String, Boolean> updated = new LinkedHashMap<>(playersReady);
-        for (String id : playersReady.keySet()) {
-            if (!id.equals(playerId)) {
-                updated.put(id, false);
-            }
+        updated.remove(playerId);
+        for (String id : updated.keySet()) {
+            updated.put(id, false);
         }
         return new ClientRoomState(roomId, updated);
     }

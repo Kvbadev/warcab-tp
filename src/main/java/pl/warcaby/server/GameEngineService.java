@@ -1,9 +1,9 @@
 package pl.warcaby.server;
 
+import pl.warcaby.common.exception.IllegalMoveException;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.model.IllegalMoveException;
 
 public class GameEngineService {
     private final GameMoveValidator validator = new GameMoveValidator();

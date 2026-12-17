@@ -1,4 +1,4 @@
-package pl.warcaby.common.model;
+package pl.warcaby.common.exception;
 
 public class IllegalMoveException extends RuntimeException {
     public IllegalMoveException(String message) {

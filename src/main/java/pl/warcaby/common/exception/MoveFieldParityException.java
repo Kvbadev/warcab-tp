@@ -1,4 +1,4 @@
-package pl.warcaby.client.exception;
+package pl.warcaby.common.exception;
 
 public class MoveFieldParityException extends RuntimeException {
     public MoveFieldParityException() {

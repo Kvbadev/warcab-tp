@@ -30,6 +30,10 @@ public record RoomSnapshot(
         return players;
     }
 
+    public List<String> allPlayerIds() {
+        return players.stream().map(Session::getId).toList();
+    }
+
     public Color playerColor(Session player) {
         int index = players.indexOf(player);
         if (index < 0) {

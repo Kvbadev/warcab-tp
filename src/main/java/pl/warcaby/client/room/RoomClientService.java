@@ -78,12 +78,11 @@ public class RoomClientService implements Service {
         viewListener.onRoomChanged();
     }
 
-    public void onRoomJoined(String roomId, String playerId) {
+    public void onPlayerJoined(String roomId, List<String> playerIds) {
         this.currentState = (currentState != null && currentState.roomId().equals(roomId))
-            ? currentState.withPlayerJoined(playerId)
-            : new ClientRoomState(roomId, new LinkedHashMap<>()).withPlayerJoined(playerId);
+            ? currentState.withPlayersJoined(playerIds)
+            : new ClientRoomState(roomId, new LinkedHashMap<>()).withPlayersJoined(playerIds);
 
-        viewListener.onRoomMessage("Player " + playerId + " joined room " + roomId);
         viewListener.onRoomChanged();
     }
 

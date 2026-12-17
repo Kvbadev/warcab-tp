@@ -1,6 +1,6 @@
 package pl.warcaby.common.model;
 
-import pl.warcaby.client.exception.InvalidBoardPositionFormat;
+import pl.warcaby.common.exception.InvalidBoardPositionFormat;
 
 public record BoardPosition(int x, int y) {
     private static final int BOARD_WIDTH = 8;

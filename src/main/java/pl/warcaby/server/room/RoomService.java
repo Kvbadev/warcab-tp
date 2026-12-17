@@ -3,14 +3,14 @@ package pl.warcaby.server.room;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import pl.warcaby.common.exception.IllegalMoveException;
 import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.model.IllegalMoveException;
 import pl.warcaby.common.protocol.serverevents.ErrorEvent;
 import pl.warcaby.common.protocol.serverevents.MoveMadeEvent;
 import pl.warcaby.common.protocol.serverevents.PlayerLeftEvent;
 import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
 import pl.warcaby.common.protocol.serverevents.RoomCreatedEvent;
-import pl.warcaby.common.protocol.serverevents.RoomJoinedEvent;
+import pl.warcaby.common.protocol.serverevents.PlayerJoinedEvent;
 import pl.warcaby.server.controller.EventHandler;
 import pl.warcaby.server.controller.EventSender;
 import pl.warcaby.server.controller.Service;
@@ -57,7 +57,7 @@ public class RoomService implements Service {
     public void joinRoom(RoomId roomId, Session session) {
         try {
             RoomSnapshot room = repository.join(roomId, session);
-            eventSender.sendTo(room.allPlayers(), new RoomJoinedEvent(room.id().value(), session.getId()));
+            eventSender.sendTo(room.allPlayers(), new PlayerJoinedEvent(room.id().value(), room.allPlayerIds()));
         } catch (RoomDomainException e) {
             eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
         }

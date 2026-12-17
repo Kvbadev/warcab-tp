@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import pl.warcaby.client.exception.MoveOutOfBoardException;
-import pl.warcaby.client.exception.MoveFieldParityException;
+import pl.warcaby.common.exception.MoveFieldParityException;
+import pl.warcaby.common.exception.MoveOutOfBoardException;
 
 public class Board {
     private final Color leftBotColor;

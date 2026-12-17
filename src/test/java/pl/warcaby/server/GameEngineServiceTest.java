@@ -11,13 +11,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import pl.warcaby.client.exception.MoveFieldParityException;
-import pl.warcaby.client.exception.MoveOutOfBoardException;
+import pl.warcaby.common.exception.IllegalMoveException;
+import pl.warcaby.common.exception.MoveFieldParityException;
+import pl.warcaby.common.exception.MoveOutOfBoardException;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.model.IllegalMoveException;
 import pl.warcaby.common.model.Piece;
 
 class GameEngineServiceTest {

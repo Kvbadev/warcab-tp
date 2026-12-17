@@ -7,13 +7,13 @@ import java.util.Objects;
 import java.util.SequencedMap;
 import java.util.Set;
 
-import pl.warcaby.client.exception.MoveFieldParityException;
-import pl.warcaby.client.exception.MoveOutOfBoardException;
+import pl.warcaby.common.exception.IllegalMoveException;
+import pl.warcaby.common.exception.MoveFieldParityException;
+import pl.warcaby.common.exception.MoveOutOfBoardException;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.model.IllegalMoveException;
 
 final class GameMoveValidator {
     private enum Rule {
