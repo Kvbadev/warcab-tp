@@ -6,6 +6,7 @@ import pl.warcaby.client.game.GameClientService;
 import pl.warcaby.client.game.GameViewListener;
 import pl.warcaby.client.ui.BoardRenderer;
 import pl.warcaby.client.ui.ScreenNavigator;
+import pl.warcaby.common.exception.InvalidBoardPositionFormat;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.GameMove;
@@ -50,8 +51,12 @@ public class GameScreen implements ConsoleScreen, GameViewListener {
     @Override
     public void handleCommand(String command) {
         if ("move ".equals(command.substring(0,5)) && command.length() >= 10) {
-            GameMove move = new GameMove(List.of(BoardPosition.fromString(command.substring(5, 7)), BoardPosition.fromString(command.substring(8, 10))));
-            gameService.requestMove(move);
+            try {
+                GameMove move = new GameMove(List.of(BoardPosition.fromString(command.substring(5, 7)), BoardPosition.fromString(command.substring(8, 10))));
+                gameService.requestMove(move);
+            } catch (InvalidBoardPositionFormat e) {
+                System.out.println(e.getMessage());
+            }
         } else if ("resign".equals(command)) {
             gameService.requestResign();
         } else {

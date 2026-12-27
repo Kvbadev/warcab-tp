@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import pl.warcaby.common.protocol.EventSerializer;
-import pl.warcaby.common.protocol.NetworkEvent;
 import pl.warcaby.common.protocol.clientevents.ClientEvent;
 import pl.warcaby.common.protocol.clientevents.PlayerDisconnectEvent;
 import pl.warcaby.common.protocol.serverevents.ErrorEvent;
