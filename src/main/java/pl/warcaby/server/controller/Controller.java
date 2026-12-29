@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import pl.warcaby.common.model.PlayerId;
 import pl.warcaby.common.protocol.EventSerializer;
 import pl.warcaby.common.protocol.clientevents.ClientEvent;
 import pl.warcaby.common.protocol.clientevents.PlayerDisconnectEvent;
@@ -36,8 +37,7 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
 
     @Override
     public void onPacketReceived(ChannelContext context, byte[] payload) {
-        System.out.println("Doing packet");
-        sessionRegistry.find(context).ifPresent(session -> {
+        sessionRegistry.findByContext(context).ifPresent(session -> {
             boolean accepted = session.getActor().submit(() -> {
                 try {
                     ClientEvent event = (ClientEvent) eventSerializer.deserialize(payload);
@@ -75,6 +75,29 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
     }
 
     @Override
+    public void sendTo(PlayerId playerId, ServerEvent event) {
+        if (playerId == null) {
+            return;
+        }
+        sessionRegistry.findByPlayerId(playerId)
+            .ifPresent(clientSession -> clientSession.send(eventSerializer.serialize(event)));
+    }
+
+    @Override
+    public void sendToPlayers(Collection<PlayerId> playerIds, ServerEvent event) {
+        if (playerIds == null || playerIds.isEmpty()) {
+            return;
+        }
+        byte[] payload = eventSerializer.serialize(event);
+        for (PlayerId playerId : playerIds) {
+            if (playerId != null) {
+                sessionRegistry.findByPlayerId(playerId)
+                    .ifPresent(clientSession -> clientSession.send(payload));
+            }
+        }
+    }
+
+    @Override
     public void onDisconnected(ChannelContext context) {
         sessionRegistry.unregister(context).ifPresent(session -> {
             System.out.println("Client disconnected: " + session.getId());
@@ -98,6 +121,6 @@ public class Controller implements NetworkListener, EventSender, AutoCloseable {
     private void closeChannelQuietly(ChannelContext context) {
         try {
             context.getChannel().close();
-        } catch (IOException e) {}
+        } catch (IOException ignored) {}
     }
 }

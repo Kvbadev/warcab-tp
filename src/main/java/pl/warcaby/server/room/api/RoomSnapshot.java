@@ -1,44 +1,48 @@
 package pl.warcaby.server.room.api;
 
 import java.util.List;
-import java.util.Set;
+import java.util.Objects;
+import java.util.Optional;
 
-import pl.warcaby.common.model.Color;
-import pl.warcaby.server.controller.session.Session;
-import pl.warcaby.server.room.model.RoomDomainException;
-import pl.warcaby.server.room.model.RoomState;
+import pl.warcaby.common.model.PlayerId;
+import pl.warcaby.common.model.RoomId;
 
 public record RoomSnapshot(
     RoomId id,
-    RoomState state,
-    List<Session> players,
-    Set<String> readyPlayerIds
+    RoomStatus status,
+    RoomConfig config,
+    List<RoomPlayer> players
 ) {
+    public RoomSnapshot {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(status, "state must not be null");
+        Objects.requireNonNull(config, "state must not be null");
+        players = List.copyOf(Objects.requireNonNull(players, "players must not be null"));
+    }
+
     public boolean isFull() {
-        return state == RoomState.FULL;
+        return players.size() >= config.maxPlayers();
     }
 
     public boolean isEmpty() {
-        return state == RoomState.EMPTY;
+        return players.isEmpty();
+    }
+
+    public boolean isInGame() {
+        return status == RoomStatus.IN_GAME;
     }
 
     public boolean isAllReady() {
-        return isFull() && readyPlayerIds.size() == players.size();
+        return !players.isEmpty()
+            && players.size() >= config.maxPlayers()
+            && players.stream().allMatch(RoomPlayer::ready);
     }
 
-    public List<Session> allPlayers() {
-        return players;
+    public List<PlayerId> allPlayerIds() {
+        return players.stream().map(RoomPlayer::id).toList();
     }
 
-    public List<String> allPlayerIds() {
-        return players.stream().map(Session::getId).toList();
-    }
-
-    public Color playerColor(Session player) {
-        int index = players.indexOf(player);
-        if (index < 0) {
-            throw new RoomDomainException("You are not in the room");
-        }
-        return index % 2 == 0 ? Color.BLACK : Color.WHITE;
+    public Optional<RoomPlayer> findPlayer(PlayerId playerId) {
+        return players.stream().filter(player -> player.id().equals(playerId)).findFirst();
     }
 }

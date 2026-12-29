@@ -1,5 +1,6 @@
-package pl.warcaby.server;
+package pl.warcaby.server.game.model;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,7 +16,7 @@ import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
 
-final class GameMoveValidator {
+public final class GameMoveValidator {
     private enum Rule {
         MOVE_SHAPE, PIECE_OWNERSHIP, PLAYABLE_FIELDS, DIAGONAL_PATH, PAWN_DIRECTION, PAWN_STEPS
     }
@@ -24,20 +25,24 @@ final class GameMoveValidator {
         void validate(Board board, GameMove move, Color playerColor);
     }
 
-    private final SequencedMap<Rule, Validation> rules = new LinkedHashMap<>();
+    private static final SequencedMap<Rule, Validation> RULES = createRules();
 
-    GameMoveValidator() {
+    private GameMoveValidator() {}
+
+    private static SequencedMap<Rule, Validation> createRules() {
+        SequencedMap<Rule, Validation> rules = new LinkedHashMap<>();
         rules.put(Rule.MOVE_SHAPE, GameMoveValidator::validateMoveShape);
         rules.put(Rule.PIECE_OWNERSHIP, GameMoveValidator::validatePieceOwnership);
         rules.put(Rule.PLAYABLE_FIELDS, GameMoveValidator::validatePlayableFields);
         rules.put(Rule.DIAGONAL_PATH, GameMoveValidator::validateDiagonalPath);
         rules.put(Rule.PAWN_DIRECTION, GameMoveValidator::validatePawnDirection);
         rules.put(Rule.PAWN_STEPS, GameMoveValidator::validatePawnSteps);
+        return Collections.unmodifiableSequencedMap(rules);
     }
 
-    void validate(Board board, GameMove move, Color playerColor) {
+    public static void validate(Board board, GameMove move, Color playerColor) throws IllegalMoveException {
         try {
-            for (Validation validation : rules.values()) {
+            for (Validation validation : RULES.values()) {
                 validation.validate(board, move, playerColor);
             }
         } catch (MoveFieldParityException e) {

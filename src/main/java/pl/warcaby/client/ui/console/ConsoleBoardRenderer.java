@@ -65,7 +65,7 @@ public class ConsoleBoardRenderer implements BoardRenderer {
     private static final class ColorService {
         static final String BG_GREEN = "\u001B[42m";
         static final String BG_LIGHT_YELLOW = "\u001B[103m";
-        static final String FG_RED = "\u001B[31m";
+        // static final String FG_RED = "\u001B[31m";
         static final String FG_WHITE = "\u001B[97m";
         static final String FG_BLACK = "\u001B[30m";
         static final String RESET = "\u001B[0m";

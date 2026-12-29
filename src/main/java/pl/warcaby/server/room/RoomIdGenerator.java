@@ -2,7 +2,7 @@ package pl.warcaby.server.room;
 
 import java.util.UUID;
 
-import pl.warcaby.server.room.api.RoomId;
+import pl.warcaby.common.model.RoomId;
 
 public interface RoomIdGenerator {
     RoomId nextId();

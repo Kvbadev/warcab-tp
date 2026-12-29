@@ -1,4 +1,4 @@
-package pl.warcaby.server.room.model;
+package pl.warcaby.server.room.api;
 
 public record RoomConfig(int maxPlayers) {
     public RoomConfig {

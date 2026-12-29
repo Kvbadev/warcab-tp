@@ -4,6 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
+import pl.warcaby.common.model.PlayerId;
 import pl.warcaby.common.protocol.clientevents.ClientEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 
@@ -40,5 +41,9 @@ public abstract class AbstractEventHandler implements EventHandler {
         } catch (Throwable e) {
             throw new IllegalStateException("Error while executing handler: " + getClass().getSimpleName(), e);
         }
+    }
+
+    protected final PlayerId toPlayerId(ClientSession session) {
+        return new PlayerId(session.getId());
     }
 }

@@ -11,7 +11,11 @@ import pl.warcaby.server.controller.session.ClientSession;
 public class EventRouter {
     private final Map<Class<? extends ClientEvent>, List<EventHandler>> handlers = new ConcurrentHashMap<>();
 
-    public void registerHandlers(List<EventHandler> handlerList) {
+    public void register(EventHandler handler) {
+        handlers.computeIfAbsent(handler.supportedEventType(), k -> new CopyOnWriteArrayList<>()).add(handler);
+    }
+
+    public void registerAll(List<EventHandler> handlerList) {
         for (EventHandler handler : handlerList) {
             handlers.computeIfAbsent(handler.supportedEventType(), k -> new CopyOnWriteArrayList<>()).add(handler);
         }

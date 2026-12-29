@@ -1,4 +1,4 @@
-package pl.warcaby.server.room.api;
+package pl.warcaby.common.model;
 
 public record RoomId(String value) {
     public RoomId {

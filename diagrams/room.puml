@@ -1,0 +1,127 @@
+@startuml room
+title Checkers - Room Class Diagram
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "common.model" {
+    class RoomId <<record>> {
+        value : String {readOnly}
+    }
+
+    class PlayerId <<record>> {
+        value : String {readOnly}
+    }
+
+    RoomId -[hidden]down- PlayerId
+}
+
+package "room" {
+    package "api" {
+        class RoomConfig <<record>> {
+            maxPlayers : int {readOnly}
+            + {static} standardCheckers() : RoomConfig
+        }
+
+
+
+        enum RoomStatus {
+            EMPTY
+            WAITING
+            FULL
+            IN_GAME
+        }
+
+        class RoomDomainException <<exception>>
+
+        interface RoomLifecycleListener {
+            + onPlayerReadySet(room : RoomSnapshot, playerId : PlayerId, isReady : boolean) : void
+            + onGameStarted(room : RoomSnapshot) : void
+            + onPlayerLeft(room : RoomSnapshot, playerId : PlayerId) : void
+            + onRoomClosed(roomId : RoomId) : void
+        }
+        note right of RoomLifecycleListener
+            By default methods have
+            empty implementation
+        end note
+
+        class RoomPlayer <<record>> {
+            id : PlayerId {readOnly}
+            ready : boolean {readOnly}
+            + withReady(newReady : boolean) : RoomPlayer
+        }
+
+        class RoomSnapshot <<record>> {
+            id : RoomId {readOnly}
+            status : RoomStatus {readOnly}
+            config : RoomConfig {readOnly}
+            + isFull() : boolean
+            + isEmpty() : boolean
+            + isInGame() : boolean
+            + isAllReady() : boolean
+            + allPlayerIds() : PlayerId [*]
+            + findPlayer(playerId : PlayerId) : RoomPlayer [0..1]
+        }
+
+        RoomConfig -[hidden]down- RoomStatus
+        RoomStatus -[hidden]down- RoomDomainException
+    }
+
+    package "model" {
+        class Room {
+            - id : RoomId {readOnly}
+            - config : RoomConfig {readOnly}
+            - inGame : boolean
+            + isEmpty() : boolean
+            + getStatus() : RoomStatus
+            + addPlayer(playerId : PlayerId) : RoomSnapshot
+            + setPlayerReady(playerId : PlayerId, isReady : boolean) : RoomSnapshot
+            + removePlayer(playerId : PlayerId) : RoomSnapshot [0..1]
+            + finishGame() : RoomSnapshot
+            + toSnapshot() : RoomSnapshot
+        }
+    }
+
+    package "repository" {
+        interface RoomRepository {
+            + save(room : Room) : void
+            + delete(roomId : RoomId) : void
+            + findRoomByPlayer(playerId : PlayerId) : RoomId [0..1]
+            + bindPlayerToRoom(playerId : PlayerId, roomId : RoomId) : boolean
+            + unbindPlayerFromRoom(playerId : PlayerId, roomId : RoomId) : void
+            + executeInRoom(roomId : RoomId, action) : result [0..1]
+        }
+        note bottom of RoomRepository
+            executeInRoom performs atomic operation
+            on room and returns its result [0..1]
+        end note
+
+        class InMemoryRoomRepository {
+            - playerRooms : RoomId [*] (by PlayerId)
+        }
+    }
+
+    interface RoomIdGenerator {
+        + nextId() : RoomId
+    }
+
+    class RoomService {
+        + addLifecycleListener(listener : RoomLifecycleListener) : void
+        + createRoom(creatorId : PlayerId) : RoomSnapshot
+        + createRoom(creatorId : PlayerId, config : RoomConfig) : RoomSnapshot
+        + joinRoom(roomId : RoomId, playerId : PlayerId) : RoomSnapshot
+        + setReady(playerId : PlayerId, isReady : boolean) : RoomSnapshot
+        + leaveRoom(playerId : PlayerId) : RoomSnapshot [0..1]
+        + finishGame(roomId : RoomId) : RoomSnapshot [0..1]
+    }
+}
+
+RoomService --> "1" RoomRepository : repository
+RoomService --> "1" RoomIdGenerator : idGenerator
+RoomService --> "0..*" RoomLifecycleListener : lifecycleListeners
+
+InMemoryRoomRepository ..|> RoomRepository
+InMemoryRoomRepository "1" --> "0..*" Room : rooms (by RoomId)
+
+Room "1" --> "0..*" RoomPlayer : players (by PlayerId)
+RoomSnapshot "1" --> "0..*" RoomPlayer : players
+@enduml

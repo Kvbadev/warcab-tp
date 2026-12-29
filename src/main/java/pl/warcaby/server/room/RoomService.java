@@ -1,99 +1,134 @@
 package pl.warcaby.server.room;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
-import pl.warcaby.common.exception.IllegalMoveException;
-import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.protocol.serverevents.ErrorEvent;
-import pl.warcaby.common.protocol.serverevents.MoveMadeEvent;
-import pl.warcaby.common.protocol.serverevents.PlayerLeftEvent;
-import pl.warcaby.common.protocol.serverevents.PlayerReadySetEvent;
-import pl.warcaby.common.protocol.serverevents.RoomCreatedEvent;
-import pl.warcaby.common.protocol.serverevents.PlayerJoinedEvent;
-import pl.warcaby.server.controller.EventHandler;
-import pl.warcaby.server.controller.EventSender;
-import pl.warcaby.server.controller.Service;
-import pl.warcaby.server.controller.handlers.MakeMoveHandler;
-import pl.warcaby.server.controller.session.Session;
-import pl.warcaby.server.room.api.RoomId;
+import pl.warcaby.common.model.PlayerId;
+import pl.warcaby.common.model.RoomId;
+import pl.warcaby.server.room.api.RoomConfig;
+import pl.warcaby.server.room.api.RoomDomainException;
 import pl.warcaby.server.room.api.RoomLifecycleListener;
-import pl.warcaby.server.room.api.RoomReadyResult;
 import pl.warcaby.server.room.api.RoomSnapshot;
-import pl.warcaby.server.room.model.RoomConfig;
-import pl.warcaby.server.room.model.RoomDomainException;
+import pl.warcaby.server.room.model.Room;
 import pl.warcaby.server.room.repository.RoomRepository;
 
-public class RoomService implements Service {
-    private final EventSender eventSender;
+public class RoomService {
     private final RoomRepository repository;
     private final RoomIdGenerator idGenerator;
     private final List<RoomLifecycleListener> lifecycleListeners = new CopyOnWriteArrayList<>();
 
-    public RoomService(EventSender eventSender, RoomRepository repository, RoomIdGenerator idGenerator) {
-        this.eventSender = eventSender;
-        this.repository = repository;
-        this.idGenerator = idGenerator;
+    public RoomService(RoomRepository repository, RoomIdGenerator idGenerator) {
+        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+        this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator must not be null");
     }
 
     public void addLifecycleListener(RoomLifecycleListener listener) {
-        lifecycleListeners.add(listener);
+        lifecycleListeners.add(Objects.requireNonNull(listener, "listener must not be null"));
     }
 
-    @Override
-    public List<EventHandler> getHandlers() {
-        return List.of(new MakeMoveHandler(this::makeMove));
+    public RoomSnapshot createRoom(PlayerId creatorId) {
+        return createRoom(creatorId, RoomConfig.standardCheckers());
     }
 
-    public void createRoom(Session session) {
+    public RoomSnapshot createRoom(PlayerId creatorId, RoomConfig config) {
+        Objects.requireNonNull(creatorId, "creatorId must not be null");
+        Objects.requireNonNull(config, "config must not be null");
+        
+        RoomId roomId = idGenerator.nextId();
+        if (!repository.bindPlayerToRoom(creatorId, roomId)) {
+            throw new RoomDomainException("You are already in a room");
+        }
+        
         try {
-            RoomSnapshot room = repository.create(idGenerator.nextId(), RoomConfig.standardCheckers(), session);
-            eventSender.sendTo(session, new RoomCreatedEvent(room.id().value(), session.getId()));
-        } catch (RoomDomainException e) {
-            eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
+            Room room = new Room(roomId, config, creatorId);
+            RoomSnapshot roomSnapshot = room.toSnapshot();
+            repository.save(room);
+            return roomSnapshot;
+        } catch (RuntimeException e) {
+            repository.unbindPlayerFromRoom(creatorId, roomId);
+            throw e;
         }
     }
 
-    public void joinRoom(RoomId roomId, Session session) {
+    public RoomSnapshot joinRoom(RoomId roomId, PlayerId playerId) {
+        Objects.requireNonNull(roomId, "roomId must not be null");
+        Objects.requireNonNull(playerId, "playerId must not be null");
+        
+        if (!repository.bindPlayerToRoom(playerId, roomId)) {
+            throw new RoomDomainException("You are already in a room");
+        }
+        
         try {
-            RoomSnapshot room = repository.join(roomId, session);
-            eventSender.sendTo(room.allPlayers(), new PlayerJoinedEvent(room.id().value(), room.allPlayerIds()));
-        } catch (RoomDomainException e) {
-            eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
+            return repository.executeInRoom(roomId, room -> room.addPlayer(playerId))
+                .orElseThrow(() -> new RoomDomainException("Room not found"));
+        } catch (RuntimeException e) {
+            repository.unbindPlayerFromRoom(playerId, roomId);
+            throw e;
         }
     }
 
-    public synchronized void setReady(Session session, boolean isReady) {
-        try {
-            RoomReadyResult result = repository.setReady(session, isReady);
-            RoomSnapshot room = result.room();
-            eventSender.sendTo(room.allPlayers(), new PlayerReadySetEvent(session.getId(), isReady));
-            result.firstTurn().ifPresent(firstTurn ->
-                lifecycleListeners.forEach(listener -> listener.onGameStarted(room, firstTurn)));
-        } catch (RoomDomainException e) {
-            eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
+    public RoomSnapshot setReady(PlayerId playerId, boolean isReady) {
+        Objects.requireNonNull(playerId, "playerId must not be null");
+        
+        RoomId roomId = repository.findRoomByPlayer(playerId)
+            .orElseThrow(() -> new RoomDomainException("You are not in a room"));
+        
+        RoomSnapshot roomSnapshot = repository.executeInRoom(roomId, room -> room.setPlayerReady(playerId, isReady))
+            .orElseThrow(() -> {
+                repository.unbindPlayerFromRoom(playerId, roomId);
+                return new RoomDomainException("Room is no longer active");
+            });
+
+        notifyListeners(listener -> listener.onPlayerReadySet(roomSnapshot, playerId, isReady));
+        if (roomSnapshot.isInGame()) {
+            notifyListeners(listener -> listener.onGameStarted(roomSnapshot));
         }
+        return roomSnapshot;
     }
 
-    public synchronized void makeMove(Session session, GameMove move) {
-        RoomSnapshot room;
-        try {
-            room = repository.makeMove(session, move);
-        } catch (RoomDomainException | IllegalMoveException e) {
-            eventSender.sendTo(session, new ErrorEvent(e.getMessage()));
-            return;
+    public Optional<RoomSnapshot> leaveRoom(PlayerId playerId) {
+        Objects.requireNonNull(playerId, "playerId must not be null");
+
+        Optional<RoomId> roomIdOpt = repository.findRoomByPlayer(playerId);
+        if (roomIdOpt.isEmpty()) {
+            return Optional.empty();
         }
-        eventSender.sendTo(room.allPlayers(), new MoveMadeEvent(move));
+        RoomId roomId = roomIdOpt.get();
+
+        Optional<RoomSnapshot> snapshotOpt = repository
+            .executeInRoom(roomId, room -> room.removePlayer(playerId))
+            .flatMap(Function.identity());
+
+        repository.unbindPlayerFromRoom(playerId, roomId);
+        if (snapshotOpt.isEmpty()) {
+            return Optional.empty();
+        }
+
+        RoomSnapshot snapshot = snapshotOpt.get();
+        if (snapshot.isEmpty()) {
+            notifyListeners(listener -> listener.onRoomClosed(roomId));
+        } else {
+            notifyListeners(listener -> listener.onPlayerLeft(snapshot, playerId));
+        }
+        return snapshotOpt;
     }
 
-    public synchronized void leaveRoom(Session session) {
-        repository.leave(session).ifPresent(room -> {
-            if (room.isEmpty()) {
-                lifecycleListeners.forEach(listener -> listener.onRoomClosed(room.id()));
-            } else {
-                eventSender.sendTo(room.allPlayers(), new PlayerLeftEvent(session.getId()));
-                lifecycleListeners.forEach(listener -> listener.onPlayerLeft(room, session));
+    public Optional<RoomSnapshot> finishGame(RoomId roomId) {
+        Objects.requireNonNull(roomId, "roomId must not be null");
+        return repository.executeInRoom(roomId, Room::finishGame);
+    }
+
+    private void notifyListeners(Consumer<RoomLifecycleListener> action) {
+        for (RoomLifecycleListener listener : lifecycleListeners) {
+            try {
+                action.accept(listener);
+            } catch (RuntimeException e) {
+                System.err.println("Error in RoomLifecycleListener: " + e.getMessage());
             }
-        });
+        }
     }
 }

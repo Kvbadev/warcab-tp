@@ -1,4 +1,4 @@
-package pl.warcaby.server;
+package pl.warcaby.server.game.model;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,16 +20,25 @@ import pl.warcaby.common.model.BoardPosition;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
 import pl.warcaby.common.model.Piece;
+import pl.warcaby.common.model.PlayerId;
+import pl.warcaby.common.model.RoomId;
+import pl.warcaby.server.game.api.GameSnapshot;
 
-class GameEngineServiceTest {
-    private final GameEngineService engine = new GameEngineService();
+class GameTest {
     private final Board board = new Board(Color.BLACK, 8, 0);
-    private final GameState state = new GameState(board, Color.WHITE);
     private final Piece white = new Piece(Color.WHITE, false);
     private final Piece black = new Piece(Color.BLACK, false);
     private final BoardPosition from = new BoardPosition(1, 4);
     private final BoardPosition captured = new BoardPosition(2, 3);
     private final BoardPosition landing = new BoardPosition(3, 2);
+
+    private final RoomId roomId = new RoomId("testRoom");
+    private final PlayerId whitePlayer = new PlayerId("whitePlayer");
+    private final PlayerId blackPlayer = new PlayerId("blackPlayer");
+    private final Map<PlayerId, Color> playerColors = Map.of(
+        whitePlayer, Color.WHITE,
+        blackPlayer, Color.BLACK
+    );
 
     @BeforeEach
     void setUpCapture() {
@@ -38,10 +48,20 @@ class GameEngineServiceTest {
 
     @Test
     void captureFollowedByAnOutOfBoundsStepLeavesTheOriginalBoardIntact() {
-        assertInstanceOf(MoveOutOfBoardException.class, reject(from, landing, new BoardPosition(8, 0)).getCause());
+        Game game = createGame(Color.WHITE);
+        IllegalMoveException exception = assertThrows(
+            IllegalMoveException.class,
+            () -> game.makeMove(whitePlayer, new GameMove(List.of(from, landing, new BoardPosition(8, 0))))
+        );
+        assertInstanceOf(MoveOutOfBoardException.class, exception.getCause());
         assertEquals(white, board.getPiece(from).orElseThrow());
         assertEquals(black, board.getPiece(captured).orElseThrow());
         assertTrue(board.getPiece(landing).isEmpty());
+        
+        Board gameBoard = game.toSnapshot().board();
+        assertEquals(white, gameBoard.getPiece(from).orElseThrow());
+        assertEquals(black, gameBoard.getPiece(captured).orElseThrow());
+        assertTrue(gameBoard.getPiece(landing).isEmpty());
     }
 
     @Test
@@ -83,7 +103,7 @@ class GameEngineServiceTest {
         put(new BoardPosition(4, 5), black);
         put(new BoardPosition(2, 5), black);
         GameMove loop = new GameMove(List.of(from, landing, new BoardPosition(5, 4), new BoardPosition(3, 6), from));
-        assertDoesNotThrow(() -> new GameMoveValidator().validate(board, loop, Color.WHITE));
+        assertDoesNotThrow(() -> GameMoveValidator.validate(board, loop, Color.WHITE));
     }
 
     @Test
@@ -125,14 +145,15 @@ class GameEngineServiceTest {
 
     @Test
     void blackPawnMovesTowardHigherRowsOnTheStandardBoard() {
-        GameState blackTurn = new GameState(board, Color.BLACK);
+        Game game = createGame(Color.BLACK);
         GameMove backward = new GameMove(List.of(captured, landing));
         BoardPosition forwardDestination = new BoardPosition(3, 4);
         GameMove forward = new GameMove(List.of(captured, forwardDestination));
 
-        assertThrows(IllegalMoveException.class, () -> engine.applyMove(blackTurn, Color.BLACK, backward));
-        GameState updated = engine.applyMove(blackTurn, Color.BLACK, forward);
+        assertThrows(IllegalMoveException.class, () -> game.makeMove(blackPlayer, backward));
+        GameSnapshot updated = game.makeMove(blackPlayer, forward);
         assertEquals(black, updated.board().getPiece(forwardDestination).orElseThrow());
+        assertEquals(Color.WHITE, updated.currentTurn());
     }
 
     @Test
@@ -142,7 +163,12 @@ class GameEngineServiceTest {
         BoardPosition destination = new BoardPosition(2, 5);
         GameMove backward = new GameMove(List.of(from, destination));
 
-        assertEquals(queen, engine.applyMove(state, Color.WHITE, backward).board().getPiece(destination).orElseThrow());
+        GameSnapshot updated = createGame(Color.WHITE).makeMove(whitePlayer, backward);
+        assertEquals(queen, updated.board().getPiece(destination).orElseThrow());
+    }
+
+    private Game createGame(Color firstTurn) {
+        return new Game(roomId, playerColors, board, firstTurn);
     }
 
     private void put(BoardPosition field, Piece piece) {
@@ -150,12 +176,13 @@ class GameEngineServiceTest {
     }
 
     private IllegalMoveException reject(BoardPosition... fields) {
+        Game game = createGame(Color.WHITE);
         return assertThrows(IllegalMoveException.class,
-                () -> engine.applyMove(state, Color.WHITE, new GameMove(List.of(fields))));
+                () -> game.makeMove(whitePlayer, new GameMove(List.of(fields))));
     }
 
     private void assertCapture(List<BoardPosition> fields, BoardPosition... opponents) {
-        GameState updated = engine.applyMove(state, Color.WHITE, new GameMove(fields));
+        GameSnapshot updated = createGame(Color.WHITE).makeMove(whitePlayer, new GameMove(fields));
         assertEquals(white, updated.board().getPiece(fields.getLast()).orElseThrow());
         assertEquals(Color.BLACK, updated.currentTurn());
         for (BoardPosition opponent : opponents) {
