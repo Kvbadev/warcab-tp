@@ -1,6 +1,6 @@
 package pl.warcaby.server.controller;
 
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 
 public interface EventHandler {

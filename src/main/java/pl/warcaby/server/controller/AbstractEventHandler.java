@@ -5,7 +5,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
 import pl.warcaby.common.model.PlayerId;
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 
 public abstract class AbstractEventHandler implements EventHandler {

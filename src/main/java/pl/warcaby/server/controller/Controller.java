@@ -7,10 +7,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import pl.warcaby.common.model.PlayerId;
 import pl.warcaby.common.protocol.EventSerializer;
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
-import pl.warcaby.common.protocol.clientevents.PlayerDisconnectEvent;
-import pl.warcaby.common.protocol.serverevents.ErrorEvent;
-import pl.warcaby.common.protocol.serverevents.ServerEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.PlayerDisconnectEvent;
+import pl.warcaby.common.protocol.serverevent.ErrorEvent;
+import pl.warcaby.common.protocol.serverevent.ServerEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 import pl.warcaby.server.controller.session.Session;
 import pl.warcaby.server.controller.session.SessionRegistry;

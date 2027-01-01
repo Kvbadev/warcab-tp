@@ -6,14 +6,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import pl.warcaby.client.controller.EventHandler;
 import pl.warcaby.client.controller.EventSender;
 import pl.warcaby.client.controller.Service;
-import pl.warcaby.client.game.handlers.GameEndedHandler;
-import pl.warcaby.client.game.handlers.GameStartedHandler;
-import pl.warcaby.client.game.handlers.MoveMadeHandler;
+import pl.warcaby.client.game.adapter.GameEndedHandler;
+import pl.warcaby.client.game.adapter.GameStartedHandler;
+import pl.warcaby.client.game.adapter.MoveMadeHandler;
 import pl.warcaby.common.model.Board;
 import pl.warcaby.common.model.Color;
 import pl.warcaby.common.model.GameMove;
-import pl.warcaby.common.protocol.clientevents.MakeMoveEvent;
-import pl.warcaby.common.protocol.clientevents.PlayerResigneEvent;
+import pl.warcaby.common.protocol.clientevent.MakeMoveEvent;
+import pl.warcaby.common.protocol.clientevent.PlayerResigneEvent;
 
 public class GameClientService implements Service {
     private final EventSender eventSender;

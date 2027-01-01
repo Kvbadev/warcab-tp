@@ -4,7 +4,7 @@ import pl.warcaby.client.network.NetworkListener;
 import pl.warcaby.client.network.PacketSender;
 import pl.warcaby.common.protocol.EventSerializer;
 import pl.warcaby.common.protocol.NetworkEvent;
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
 
 public class Controller implements NetworkListener, EventSender {
     private final EventRouter eventRouter;

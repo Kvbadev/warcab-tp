@@ -3,7 +3,7 @@ package pl.warcaby.server.controller;
 import java.util.Collection;
 
 import pl.warcaby.common.model.PlayerId;
-import pl.warcaby.common.protocol.serverevents.ServerEvent;
+import pl.warcaby.common.protocol.serverevent.ServerEvent;
 import pl.warcaby.server.controller.session.Session;
 
 public interface EventSender {

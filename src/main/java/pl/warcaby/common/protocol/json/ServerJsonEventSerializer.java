@@ -1,6 +1,6 @@
 package pl.warcaby.common.protocol.json;
 
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
 
 public class ServerJsonEventSerializer extends AbstractJsonEventSerializer {
     

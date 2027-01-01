@@ -1,6 +1,6 @@
 package pl.warcaby.client.controller;
 
-import pl.warcaby.common.protocol.serverevents.ServerEvent;
+import pl.warcaby.common.protocol.serverevent.ServerEvent;
 
 public interface EventHandler {
     Class<? extends ServerEvent> supportedEventType();

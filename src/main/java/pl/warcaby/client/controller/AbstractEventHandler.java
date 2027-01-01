@@ -4,7 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
-import pl.warcaby.common.protocol.serverevents.ServerEvent;
+import pl.warcaby.common.protocol.serverevent.ServerEvent;
 
 public abstract class AbstractEventHandler implements EventHandler {
 

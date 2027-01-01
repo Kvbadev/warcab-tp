@@ -5,7 +5,7 @@ import java.util.List;
 import pl.warcaby.client.controller.Controller;
 import pl.warcaby.client.controller.EventRouter;
 import pl.warcaby.client.controller.Service;
-import pl.warcaby.client.controller.handlers.ErrorHandler;
+import pl.warcaby.client.controller.adapter.ErrorHandler;
 import pl.warcaby.client.game.GameClientService;
 import pl.warcaby.client.game.GameLifecycleListener;
 import pl.warcaby.client.network.NetworkClient;

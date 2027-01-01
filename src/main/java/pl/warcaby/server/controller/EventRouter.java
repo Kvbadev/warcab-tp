@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import pl.warcaby.common.protocol.clientevents.ClientEvent;
+import pl.warcaby.common.protocol.clientevent.ClientEvent;
 import pl.warcaby.server.controller.session.ClientSession;
 
 public class EventRouter {

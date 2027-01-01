@@ -7,14 +7,14 @@ import java.util.Optional;
 import pl.warcaby.client.controller.EventHandler;
 import pl.warcaby.client.controller.EventSender;
 import pl.warcaby.client.controller.Service;
-import pl.warcaby.client.room.handlers.RoomCreatedHandler;
-import pl.warcaby.client.room.handlers.RoomJoinedHandler;
-import pl.warcaby.client.room.handlers.PlayerLeftHandler;
-import pl.warcaby.client.room.handlers.PlayerReadySetHandler;
-import pl.warcaby.common.protocol.clientevents.CreateRoomEvent;
-import pl.warcaby.common.protocol.clientevents.JoinRoomEvent;
-import pl.warcaby.common.protocol.clientevents.LeaveRoomEvent;
-import pl.warcaby.common.protocol.clientevents.SetPlayerReadyEvent;
+import pl.warcaby.client.room.adapter.PlayerLeftHandler;
+import pl.warcaby.client.room.adapter.PlayerReadySetHandler;
+import pl.warcaby.client.room.adapter.RoomCreatedHandler;
+import pl.warcaby.client.room.adapter.RoomJoinedHandler;
+import pl.warcaby.common.protocol.clientevent.CreateRoomEvent;
+import pl.warcaby.common.protocol.clientevent.JoinRoomEvent;
+import pl.warcaby.common.protocol.clientevent.LeaveRoomEvent;
+import pl.warcaby.common.protocol.clientevent.SetPlayerReadyEvent;
 
 public class RoomClientService implements Service {
     private final EventSender eventSender;

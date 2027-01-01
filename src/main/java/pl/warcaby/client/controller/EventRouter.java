@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import pl.warcaby.common.protocol.NetworkEvent;
-import pl.warcaby.common.protocol.serverevents.ServerEvent;
+import pl.warcaby.common.protocol.serverevent.ServerEvent;
 
 public class EventRouter {
     private final Map<Class<? extends ServerEvent>, List<EventHandler>> handlers = new ConcurrentHashMap<>();
